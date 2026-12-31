@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark" data-accent="oro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://i.ibb.co; object-src 'none'; base-uri 'none'">
+  <meta name="description" content="Cuenta regresiva interactiva hacia el Año Nuevo con música, fuegos artificiales, propósitos y galería.">
+  <meta name="theme-color" content="#050a1a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Año Nuevo">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23050a1a' width='192' height='192'/><text x='96' y='135' font-size='120' fill='%23d4af37' text-anchor='middle' font-family='serif'>✦</text></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23050a1a' width='192' height='192'/><text x='96' y='135' font-size='120' fill='%23d4af37' text-anchor='middle' font-family='serif'>✦</text></svg>">
+  <meta property="og:title" content="Cuenta Regresiva Año Nuevo">
+  <meta property="og:description" content="Cuenta regresiva interactiva con música, fuegos artificiales y galería.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="manifest.json">
+  <title>Cuenta regresiva Año Nuevo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Marcellus&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    try {
+      const s = JSON.parse(localStorage.getItem('nye.state.v3'))?.settings ?? {};
+      const theme = s.theme ?? localStorage.getItem('theme');
+      if (theme === 'light') document.documentElement.dataset.theme = 'light';
+      if (/^(rosa|esmeralda|plata|violeta)$/.test(s.accent)) document.documentElement.dataset.accent = s.accent;
+    } catch { /* almacenamiento no disponible */ }
+  </script>
+  <style>
+:root{
+  --acc-d:#d4af37; --acc-d2:#f3e7c4; --acc-l:#735708; --acc-l2:#a07d18;
+}
+:root[data-accent="rosa"]{--acc-d:#e89aae;--acc-d2:#fadce3;--acc-l:#96274a;--acc-l2:#c25276}
+:root[data-accent="esmeralda"]{--acc-d:#4fcb9c;--acc-d2:#c9f3e2;--acc-l:#0b5f45;--acc-l2:#1f8a66}
+:root[data-accent="plata"]{--acc-d:#c3ccd9;--acc-d2:#eef2f7;--acc-l:#414b5f;--acc-l2:#69758b}
+:root[data-accent="violeta"]{--acc-d:#b7a1f2;--acc-d2:#e6defc;--acc-l:#51369e;--acc-l2:#765bcb}
+
+:root,.dark-scope{
+  color-scheme:dark;
+  --ink:#f7f4ec; --ink-soft:#c9c6bd; --surface:rgba(20,31,66,.56); --raised:#0e1838;
+  --accent:var(--acc-d); --accent-2:var(--acc-d2); --on-accent:#0a1230; --danger:#ffa3a3;
+  --line:color-mix(in srgb,var(--accent) 26%,transparent);
+  --field:#8b93ad; --spec:rgba(255,255,255,.10);
+  --page:radial-gradient(ellipse 90% 55% at 18% -8%,rgba(46,68,132,.55),transparent 70%),linear-gradient(170deg,#050a1a 0%,#0a1230 52%,#101c40 100%);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --ink:#121a38; --ink-soft:#475070; --surface:rgba(255,255,255,.78); --raised:#fffdf9;
+  --accent:var(--acc-l); --accent-2:var(--acc-l2); --on-accent:#fff; --danger:#a3141a;
+  --field:#6d7390; --spec:color-mix(in srgb,var(--acc-l2) 16%,transparent);
+  --page:radial-gradient(ellipse 90% 55% at 18% -8%,#fff,transparent 70%),linear-gradient(170deg,#fbfaf6,#f1ede2);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:#050a1a;color:var(--ink);font:400 1rem/1.6 Jost,system-ui,sans-serif;overflow-x:hidden}
+:root[data-theme="light"] body{background:#f7f4ec}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:var(--page)}
+#dust{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.2;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+::selection{background:var(--accent);color:var(--on-accent)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:1rem;top:-5rem;z-index:80;background:var(--raised);padding:.6rem 1rem;border-radius:8px}
+.skip:focus{top:1rem}
+.ico{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6rem;min-height:46px;padding:.6rem 1.35rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-weight:500;letter-spacing:.02em;text-align:center}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 10px 30px color-mix(in srgb,var(--accent) 24%,transparent)}
+.btn.block{width:100%}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 50%,transparent)}
+.icon-btn{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:1px solid transparent;border-radius:50%;background:none;color:var(--ink)}
+.icon-btn:hover:not(:disabled){border-color:var(--line);color:var(--accent)}
+.icon-btn[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.field{width:100%;min-height:46px;padding:.65rem .9rem;border:1px solid var(--field);border-radius:12px;background:var(--raised);color:var(--ink)}
+textarea.field{resize:vertical}
+.field::placeholder{color:var(--ink-soft)}
+.field[aria-invalid="true"]{border-color:var(--danger)}
+
+.sheen{position:relative;isolation:isolate}
+.sheen::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,0%),var(--spec),transparent 65%)}
+.sheen:hover::after{opacity:1}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;max-width:1120px;margin:0 auto;padding:max(.9rem,env(safe-area-inset-top)) 1.25rem .5rem}
+.brand{display:flex;align-items:center;gap:.6rem;font:400 1.02rem Marcellus,serif;letter-spacing:.02em}
+.brand .ico{color:var(--accent)}
+.tools{display:flex;gap:.25rem}
+.simbar{position:sticky;top:.5rem;z-index:40;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem;width:max-content;max-width:calc(100% - 2rem);margin:.5rem auto;padding:.5rem .6rem .5rem 1.25rem;border:1px solid var(--accent);border-radius:999px;background:var(--raised)}
+main{max-width:1120px;margin:0 auto;padding:0 1.25rem 7rem}
+.hero{text-align:center;padding:clamp(2rem,6vh,4.5rem) 0 2rem}
+h1{font:500 clamp(2.7rem,8vw,6rem)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em;background:linear-gradient(105deg,var(--ink) 35%,var(--accent) 50%,var(--ink) 65%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.08em}
+h1 span{display:block}
+.greet{margin-top:.8rem;font:italic 500 1.75rem "Cormorant Garamond",serif;color:var(--accent)}
+.lede{max-width:34rem;margin:1rem auto 0;font:italic 400 1.3rem/1.5 "Cormorant Garamond",serif;color:var(--ink-soft)}
+.target{margin-top:1.5rem;color:var(--accent);letter-spacing:.02em}
+.target::first-letter{text-transform:uppercase}
+
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.6rem,2vw,1.25rem);max-width:900px;margin:0 auto}
+.unit{display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:clamp(.6rem,2vw,1.25rem) .5rem .9rem;border:1px solid var(--line);border-radius:999px 999px 24px 24px;background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.ring{position:relative;width:100%;max-width:184px;aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3}
+.ring .track{stroke:var(--line)}
+.ring .progress{stroke:url(#ringGrad);stroke-width:4;stroke-linecap:round}
+.ring .jump{transition:none}
+.defs .s1{stop-color:var(--acc-d2)}
+.defs .s2{stop-color:var(--acc-d)}
+:root[data-theme="light"] .defs .s1{stop-color:var(--acc-l2)}
+:root[data-theme="light"] .defs .s2{stop-color:var(--acc-l)}
+.ring .digits{position:absolute;inset:0;align-items:center;justify-content:center;font-size:clamp(1.9rem,5.4vw,3.6rem)}
+.ring .digits.long{font-size:clamp(1.5rem,4.4vw,2.9rem)}
+.digits{display:flex;font-family:Marcellus,Georgia,serif;font-weight:400;font-variant-numeric:tabular-nums lining-nums;line-height:1}
+.digits span{display:inline-block;width:.64em;text-align:center}
+.unit>span{color:var(--ink-soft);font:italic 500 1.2rem "Cormorant Garamond",serif}
+.rings.final .digits{color:var(--accent);text-shadow:0 0 24px color-mix(in srgb,var(--accent) 70%,transparent)}
+
+.year{max-width:900px;margin:2.25rem auto 0}
+.year p{margin-bottom:.6rem;text-align:right;color:var(--ink-soft);font-size:.9rem;font-variant-numeric:tabular-nums}
+.ruler{height:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ruler i{display:block;width:0;height:100%;background:linear-gradient(90deg,transparent,var(--accent))}
+.months{display:flex;margin-top:.35rem;color:var(--ink-soft);font-size:.75rem}
+.months span{flex-basis:0;border-left:1px solid var(--line);padding-left:.35rem}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.75rem;margin-top:2rem}
+
+.celebration{display:flex;flex-direction:column;align-items:center;gap:1.5rem;text-align:center;padding-bottom:2rem}
+.celebration h2{font:500 clamp(3.2rem,11vw,7.5rem)/1 "Cormorant Garamond",serif;background:linear-gradient(120deg,var(--accent-2),var(--accent) 55%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.1em}
+.custom-msg{max-width:40rem;font:italic 500 1.8rem/1.4 "Cormorant Garamond",serif;color:var(--accent);overflow-wrap:anywhere}
+.message{max-width:42rem;display:grid;gap:1rem;font:400 1.25rem/1.7 "Cormorant Garamond",serif}
+.signoff{font:italic 500 1.3rem "Cormorant Garamond",serif;color:var(--accent)}
+.media{width:100%;max-width:640px;aspect-ratio:16/9;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:#000}
+.media video{width:100%;height:100%;object-fit:cover}
+.video-fallback{display:grid;place-content:center;gap:.5rem;height:100%;padding:1rem;color:#f7f4ec;background:radial-gradient(circle at 50% 120%,color-mix(in srgb,var(--acc-d) 55%,transparent),#0a1230 65%)}
+.video-fallback b{font:400 clamp(3rem,12vw,6rem)/1 Marcellus,serif;color:var(--acc-d2)}
+
+.band{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem;padding:clamp(3rem,8vw,5.5rem) 0 0;scroll-margin-top:1rem}
+.band-head{padding-top:1.25rem;border-top:1px solid var(--line)}
+.band-head h2{font-size:clamp(1.7rem,3.5vw,2.2rem)}
+.band-head p{margin-top:.6rem;max-width:34rem;color:var(--ink-soft)}
+.band-body{min-width:0;padding-top:1.25rem}
+@media (min-width:900px){
+  .band{grid-template-columns:260px minmax(0,1fr);gap:3rem}
+  .band-head{align-self:start;position:sticky;top:1rem}
+  .band-body{border-top:1px solid var(--line)}
+}
+
+.cities{list-style:none}
+.city{display:grid;grid-template-columns:minmax(0,1fr) auto 7.25rem;grid-template-areas:"name time chip" "off time chip";align-items:center;column-gap:1rem;padding:.7rem .75rem;border-bottom:1px solid var(--line)}
+.city-name{grid-area:name;font:400 1.15rem Marcellus,serif}
+.city-off{grid-area:off;color:var(--ink-soft);font-size:.82rem}
+.city-time{grid-area:time;font-variant-numeric:tabular-nums;font-size:1.05rem}
+.chip{grid-area:chip;justify-self:end;padding:.15rem .7rem;border:1px solid var(--line);border-radius:99px;font-size:.82rem;color:var(--ink-soft)}
+.city[data-state="Next"] .chip{border-color:var(--accent);color:var(--accent)}
+.city[data-state="Cele"]{background:color-mix(in srgb,var(--accent) 13%,transparent)}
+.city[data-state="Cele"] .chip{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+.res-form{display:flex;flex-wrap:wrap;gap:.6rem}
+.res-form .grow{flex:1 1 15rem;width:auto}
+.res-form select{width:auto;flex:1 0 9rem}
+.res-form .btn{flex:0 0 auto}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-top:1.25rem}
+.segmented{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:99px}
+.segmented button{min-height:38px;padding:.3rem .95rem;border:0;border-radius:99px;background:none}
+.segmented button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.toolbar select{width:auto;min-height:44px}
+.progressline{margin-top:1rem;color:var(--ink-soft);font-size:.9rem}
+.progressline div{height:3px;margin-top:.35rem;background:var(--line);border-radius:3px}
+.progressline i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
+.res-list{list-style:none;margin-top:.5rem}
+.res{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:.75rem;padding:.5rem 0;border-bottom:1px solid var(--line)}
+.res-main{display:flex;align-items:center;gap:.8rem;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.res-main input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.res.done .res-text{text-decoration:line-through;color:var(--ink-soft)}
+.tag{font-size:.8rem;color:var(--accent)}
+.res-actions{display:flex}
+.empty{padding:1.5rem 0;color:var(--ink-soft)}
+
+.drop{display:flex;flex-direction:column;align-items:center;gap:.35rem;width:100%;padding:2rem 1rem;border:1.5px dashed var(--field);border-radius:20px;background:var(--surface);text-align:center}
+.drop:hover,.drop.over{border-color:var(--accent)}
+.drop .ico{width:2rem;height:2rem;color:var(--accent)}
+.drop small{color:var(--ink-soft)}
+.meta-row{display:flex;gap:.6rem;margin-bottom:.75rem}
+.meta-row .field:first-child{flex:1;min-width:0}
+.meta-row .field:last-child{width:6.5rem}
+.up-status{margin-top:.6rem;white-space:pre-line;color:var(--accent);font-size:.9rem;overflow-wrap:anywhere}
+.gallery{columns:3 170px;column-gap:.8rem;margin-top:1rem}
+.photo{position:relative;break-inside:avoid;margin-bottom:.8rem;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.photo-open{display:block;width:100%;border:0;background:none;cursor:zoom-in}
+.photo-open:focus-visible{outline-offset:-4px}
+.photo img{display:block;width:100%;height:auto;min-height:60px}
+.photo figcaption{padding:.4rem .7rem;font:italic 500 1.05rem "Cormorant Garamond",serif;overflow-wrap:anywhere}
+.photo-del{position:absolute;top:.4rem;right:.4rem;background:rgba(5,10,26,.75);color:#ffb4b4;opacity:0}
+.photo:hover .photo-del,.photo:focus-within .photo-del{opacity:1}
+.photo.broken img{aspect-ratio:1;background:repeating-linear-gradient(45deg,transparent 0 10px,var(--line) 10px 11px)}
+@media (hover:none){.photo-del{opacity:1}}
+
+.reflection{position:fixed;z-index:30;left:1rem;bottom:max(1rem,env(safe-area-inset-bottom));display:flex;gap:.5rem;align-items:flex-start;width:min(340px,calc(100% - 2rem));padding:1rem .5rem 1rem 1.25rem;border:1px solid var(--line);border-radius:18px;background:var(--raised);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.reflection div{flex:1}
+.reflection small{color:var(--accent)}
+.reflection p{font:italic 500 1.25rem/1.35 "Cormorant Garamond",serif}
+.updatebar{position:fixed;z-index:45;right:1rem;left:1rem;bottom:1rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.75rem;max-width:520px;margin:auto;padding:.75rem 1rem;border:1px solid var(--accent);border-radius:18px;background:var(--raised)}
+.toast{position:fixed;z-index:90;left:50%;bottom:max(1.5rem,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 2rem);transform:translate(-50%,1rem);padding:.7rem 1.2rem;border:1px solid var(--accent);border-radius:14px;background:var(--raised);color:var(--ink);text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+#fxLayer{position:fixed;inset:0;z-index:60;pointer-events:none}
+#fxLayer canvas{position:absolute;inset:0;width:100%;height:100%}
+
+dialog{border:0;padding:0;margin:auto;background:transparent;color:var(--ink);max-width:100%;max-height:100%}
+dialog::backdrop{background:rgba(3,6,18,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal{width:min(420px,calc(100% - 2rem))}
+.box{display:grid;gap:1.25rem;padding:1.5rem;border:1px solid var(--line);border-radius:22px;background:var(--raised)}
+.box .row{justify-content:flex-end}
+.box-head{display:flex;justify-content:space-between;align-items:center;gap:1rem}
+.langs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.langs .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.drawer{width:min(460px,100%);height:100%;margin:0 0 0 auto}
+.panel{height:100%;overflow-y:auto;overscroll-behavior:contain;padding:0 1.25rem 2rem;border-left:1px solid var(--line);background:var(--raised)}
+.panel-head{position:sticky;top:0;z-index:2;background:var(--raised);padding-top:max(.75rem,env(safe-area-inset-top))}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+[role="tab"]{flex:1;min-height:46px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink-soft);font-size:.93rem}
+[role="tab"][aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+[role="tabpanel"]{display:flex;flex-direction:column;gap:1.1rem;padding-top:1.25rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.hint{margin-top:-.6rem;color:var(--ink-soft);font-size:.85rem}
+.error{color:var(--danger);font-size:.9rem}
+fieldset{border:0;display:grid;gap:.5rem;min-width:0}
+legend,.label{margin-bottom:.4rem;font-weight:500}
+.stack{display:grid;gap:.35rem}
+.choice{display:flex;align-items:center;gap:.75rem;min-height:46px;padding:.4rem .9rem;border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.choice:has(:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.choice input,.check input{width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.check{display:flex;align-items:center;gap:.7rem;min-height:32px}
+.switch{position:relative;width:56px;height:32px;flex:none;border:1px solid var(--field);border-radius:99px;background:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--field)}
+.switch[aria-checked="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 28%,transparent)}
+.switch[aria-checked="true"]::after{transform:translateX(24px);background:var(--accent)}
+input[type="range"]{width:100%;min-height:32px;accent-color:var(--accent)}
+#viz{width:100%;height:56px;color:var(--accent)}
+.swatches{display:flex;flex-wrap:wrap;gap:.75rem}
+.swatch{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;cursor:pointer}
+.swatch input{appearance:none;-webkit-appearance:none;width:36px;height:36px;border-radius:50%;background:var(--c);cursor:pointer;border:3px solid var(--raised);outline:1px solid var(--field)}
+.swatch input:checked{outline:3px solid var(--ink)}
+.swatch input:focus-visible{outline:3px dashed var(--ink);outline-offset:3px}
+[data-swatch="oro"]{--c:#d4af37}[data-swatch="rosa"]{--c:#e89aae}[data-swatch="esmeralda"]{--c:#4fcb9c}[data-swatch="plata"]{--c:#c3ccd9}[data-swatch="violeta"]{--c:#b7a1f2}
+
+.lightbox{width:100%;height:100%}
+.lb{display:flex;flex-direction:column;gap:.75rem;height:100%;padding:max(.75rem,env(safe-area-inset-top)) .75rem max(.75rem,env(safe-area-inset-bottom));color:#f7f4ec}
+.lb .icon-btn{color:#f7f4ec;border-color:rgba(255,255,255,.25)}
+.lb-bar{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.lb-bar div{display:flex;gap:.5rem}
+.lb-row{flex:1;min-height:0;display:flex;align-items:center;gap:.5rem}
+.lb-stage{flex:1;min-width:0;height:100%;display:grid;grid-template-rows:minmax(0,1fr);place-items:center;touch-action:pan-y;user-select:none}
+.lb-stage img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;border-radius:10px;-webkit-user-drag:none}
+.lb .meta-row{width:100%;max-width:560px;margin:0 auto}
+.lb .field{background:#0e1838;color:#f7f4ec}
+.lb .field::placeholder{color:#c9c6bd}
+
+.presentation{width:100%;height:100%;overflow:hidden}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;overflow:hidden;padding:1rem;color:var(--ink);background:radial-gradient(ellipse 70% 60% at 50% 36%,#172757,transparent 75%),#050a1a}
+.stage:focus{outline:none}
+.pm-top{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:max(.75rem,env(safe-area-inset-top)) 1rem .75rem}
+.pm-clock{color:var(--accent);font-variant-numeric:tabular-nums}
+.pm-actions{display:flex;gap:.25rem}
+.stage.idle{cursor:none}
+.stage.idle .pm-top{opacity:0}
+.keys{position:absolute;z-index:5;top:4.5rem;right:1rem;padding:1rem 1.25rem;border:1px solid var(--line);border-radius:16px;background:var(--raised)}
+.keys h3{font-size:1rem;margin-bottom:.6rem}
+.keys dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .9rem;font-size:.9rem}
+kbd{display:inline-block;min-width:1.8rem;padding:0 .4rem;border:1px solid var(--line);border-radius:6px;text-align:center;font:inherit}
+.pm-center{width:100%;max-width:1100px;text-align:center}
+.pm-year{font:400 clamp(3rem,min(13vw,19vh),10rem)/1 Marcellus,serif;background:linear-gradient(120deg,var(--ink),var(--accent) 55%,var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pm-sub{margin:.3rem 0 min(5vh,3rem);font:italic 400 clamp(1.1rem,2.6vw,1.9rem) "Cormorant Garamond",serif;color:var(--ink-soft)}
+.pm-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.25rem,3vw,3rem)}
+.pm-units>div+div{border-left:1px solid var(--line)}
+.pm-units .digits{justify-content:center;font-size:clamp(2.2rem,min(10vw,20vh),8.5rem)}
+.pm-units span[data-t]{display:block;margin-top:.3rem;font:italic 500 clamp(1rem,1.8vw,1.6rem) "Cormorant Garamond",serif;color:var(--accent)}
+.pm-year-line{max-width:680px;margin:min(6vh,3.5rem) auto 0}
+.pm-year-line p{margin-top:.5rem;color:var(--ink-soft);font-size:.9rem;font-variant-numeric:tabular-nums}
+.pm-big,.pm-final{position:absolute;inset:0;display:none;place-items:center;padding:1rem;text-align:center;pointer-events:none;font-family:"Cormorant Garamond",serif;color:var(--accent-2);text-shadow:0 0 70px color-mix(in srgb,var(--accent) 75%,transparent)}
+.pm-big{font:400 min(56vw,56vh)/1 Marcellus,serif}
+.pm-final{font:500 clamp(3rem,13vw,11rem)/1.05 "Cormorant Garamond",serif}
+.stage[data-phase="last"] .pm-center,.stage[data-phase="done"] .pm-center{opacity:0;visibility:hidden}
+.stage[data-phase="last"] .pm-big,.stage[data-phase="done"] .pm-final{display:grid}
+.stage .toast{bottom:1.5rem}
+
+@media (max-width:640px){
+  .brand span{display:none}
+  .rings{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .unit{border-radius:999px 999px 20px 20px}
+  .ring .digits{font-size:clamp(2.4rem,12vw,3.4rem)}
+  .ring .digits.long{font-size:2.2rem}
+  .city{grid-template-columns:minmax(0,1fr) auto 6.4rem;column-gap:.6rem;padding:.6rem .25rem}
+  .res{grid-template-columns:minmax(0,1fr) auto}
+  .res-main{grid-column:1/-1}
+  .gallery{columns:2 130px}
+  .pm-units{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:1.5rem}
+  .pm-units>div:nth-child(3){border-left:0}
+  .pm-units .digits{font-size:min(17vw,11vh)}
+  .lb-row>.icon-btn{display:none}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .pm-year{font-size:2.6rem}.pm-sub{margin:0 0 .5rem}.pm-year-line{display:none}
+  .pm-units{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .btn,.icon-btn,.switch,.switch::after,.choice,.chip,.drop{transition:transform .18s,border-color .2s,background-color .2s,color .2s}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active,.icon-btn:active:not(:disabled){transform:scale(.96)}
+  .sheen::after{transition:opacity .3s}
+  .photo-del{transition:opacity .2s}
+  h1{animation:sweep 3.2s .3s ease-in-out both}
+  @keyframes sweep{from{background-position:100% 0}to{background-position:0 0}}
+  .ring .progress{transition:stroke-dashoffset .8s cubic-bezier(.4,0,.2,1)}
+  .rings.final .unit{animation:beat 1s ease-in-out infinite}
+  @keyframes beat{12%{transform:scale(1.035)}40%{transform:scale(1)}}
+  .celebration:not([hidden]){animation:rise 1s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}}
+  .toast{transition:opacity .25s,transform .25s,visibility .25s}
+  .drawer[open] .panel{animation:slide .35s cubic-bezier(.2,.8,.2,1)}
+  @keyframes slide{from{transform:translateX(100%)}}
+  .pm-top,.pm-center{transition:opacity .7s,visibility .7s}
+  .stage[data-phase="done"] .pm-final{animation:bloom 1.6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes bloom{from{opacity:0;transform:scale(.82);letter-spacing:.12em}}
+  .ruler i{transition:width 1s linear}
+}
+html [hidden]{display:none}
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">Saltar al contenido</a>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <svg class="defs" aria-hidden="true" focusable="false">
+    <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop class="s1" offset="0"/><stop class="s2" offset="1"/></linearGradient></defs>
+  </svg>
+
+  <header class="topbar">
+    <p class="brand"><span data-icon="star"></span><span data-t="brand">Cuenta regresiva de Año Nuevo</span></p>
+    <div class="tools">
+      <button type="button" class="icon-btn" id="themeBtn" data-t-label="theme"></button>
+      <button type="button" class="icon-btn" id="langBtn" data-t-label="language"><span data-icon="globe"></span></button>
+      <button type="button" class="icon-btn" id="shareBtn" data-t-label="share"><span data-icon="share"></span></button>
+      <button type="button" class="icon-btn" id="settingsBtn" data-t-label="settings" aria-haspopup="dialog"><span data-icon="sliders"></span></button>
+    </div>
+  </header>
+
+  <div class="simbar" id="simBar" hidden>
+    <span role="status" data-t="rehearsing">Ensayo de medianoche en curso</span>
+    <button type="button" class="btn" id="simStop" data-t="endRehearse">Cancelar ensayo</button>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <noscript><p>Activa JavaScript para ver la cuenta regresiva.</p></noscript>
+    <div class="hero">
+      <h1><span data-t="heroA">Un nuevo comienzo</span> <span data-t="heroB">está esperando</span></h1>
+      <p class="greet" id="greet" hidden></p>
+      <p class="lede" data-t="heroSub">Cada segundo trae la promesa de un nuevo capítulo lleno de posibilidades.</p>
+      <p class="target" id="targetLine"></p>
+    </div>
+
+    <div id="countdownBlock">
+      <div class="rings" id="rings" role="timer" aria-labelledby="targetLine">
+        <p class="sr-only" id="srTime"></p>
+        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-d" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-d"></b></div><span data-t="days">días</span></div>
+        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-h" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-h"></b></div><span data-t="hours">horas</span></div>
+        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-m" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-m"></b></div><span data-t="mins">minutos</span></div>
+        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-s" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-s"></b></div><span data-t="secs">segundos</span></div>
+      </div>
+      <div class="year">
+        <p id="yearPct"></p>
+        <div class="ruler" id="yearBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="yearBar"><i id="yearFill"></i></div>
+        <div class="months" id="months" aria-hidden="true"></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="presentBtn"><span data-icon="expand"></span><span data-t="present">Modo presentación</span></button>
+        <button type="button" class="btn" id="rehearseBtn"><span data-icon="play"></span><span data-t="rehearse">Ensayar medianoche</span></button>
+      </div>
+    </div>
+
+    <section class="celebration" id="celebration" hidden aria-labelledby="hnyTitle">
+      <h2 id="hnyTitle" data-t="hny">¡Feliz Año Nuevo!</h2>
+      <p class="custom-msg" id="customMsg" hidden></p>
+      <div class="message"><p data-t="p1"></p><p data-t="p2"></p><p data-t="p3"></p><p data-t="p4"></p><p data-t="p5"></p><p data-t="p6"></p></div>
+      <p class="signoff" data-t="signoff"></p>
+      <div class="media">
+        <video id="video" controls playsinline preload="metadata"></video>
+        <div class="video-fallback" id="videoFallback" hidden><b id="fallbackYear"></b><span data-t="videoMissing"></span></div>
+      </div>
+      <button type="button" class="btn primary" id="nextYearBtn"></button>
+    </section>
+
+    <section class="band" id="world" aria-labelledby="worldTitle">
+      <div class="band-head"><h2 id="worldTitle" data-t="world">La medianoche alrededor del mundo</h2><p data-t="worldSub"></p></div>
+      <div class="band-body"><ol class="cities" id="cities"></ol></div>
+    </section>
+
+    <section class="band" id="resolutions" aria-labelledby="resTitle">
+      <div class="band-head"><h2 id="resTitle" data-t="resTitle">Mis propósitos</h2><p data-t="resSub"></p></div>
+      <div class="band-body">
+        <form class="res-form" id="resForm">
+          <label class="sr-only" for="resInput" data-t="resNew">Nuevo propósito</label>
+          <input class="field grow" id="resInput" maxlength="100" autocomplete="off" data-t-ph="resPh">
+          <label class="sr-only" for="resCat" data-t="category">Categoría</label>
+          <select class="field" id="resCat"></select>
+          <button type="submit" class="btn primary"><span data-icon="plus"></span><span data-t="add">Añadir</span></button>
+        </form>
+        <div class="toolbar">
+          <div class="segmented" role="group" data-t-label="filter">
+            <button type="button" data-filter="all" data-t="fAll">Todas</button>
+            <button type="button" data-filter="pending" data-t="fPend">Pendientes</button>
+            <button type="button" data-filter="done" data-t="fDone">Hechas</button>
+          </div>
+          <label class="sr-only" for="catFilter" data-t="category">Categoría</label>
+          <select class="field" id="catFilter"></select>
+        </div>
+        <div class="progressline"><span id="resCount" role="status"></span><div aria-hidden="true"><i id="resMeter"></i></div></div>
+        <ul class="res-list" id="resList"></ul>
+        <p class="empty" id="resEmpty"></p>
+      </div>
+    </section>
+
+    <section class="band" id="photos" aria-labelledby="galTitle">
+      <div class="band-head"><h2 id="galTitle" data-t="galTitle">Fotos del año</h2><p id="galNote"></p></div>
+      <div class="band-body">
+        <div class="meta-row">
+          <input class="field" id="phCaption" maxlength="80" data-t-ph="capPh">
+          <input class="field" id="phYear" maxlength="4" inputmode="numeric" data-t-ph="yearPh">
+        </div>
+        <button type="button" class="drop" id="dropZone"><span data-icon="upload"></span><span data-t="drop">Arrastra fotos aquí o haz clic para elegirlas</span><small data-t="dropHint"></small></button>
+        <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+        <p class="up-status" id="upStatus" role="status"></p>
+        <div class="gallery" id="galleryGrid"></div>
+        <p class="empty" id="galEmpty" data-t="galEmpty"></p>
+      </div>
+    </section>
+  </main>
+
+  <aside class="reflection sheen" id="reflection" hidden aria-labelledby="reflTitle">
+    <div aria-live="polite"><small id="reflTitle" data-t="reflTitle"></small><p id="reflQ"></p></div>
+    <button type="button" class="icon-btn" id="reflClose" data-t-label="close"><span data-icon="close"></span></button>
+  </aside>
+
+  <div class="updatebar" id="updateBar" hidden>
+    <span role="status" data-t="newVersion"></span>
+    <button type="button" class="btn primary" id="updateNow" data-t="update"></button>
+    <button type="button" class="btn" id="updateLater" data-t="later"></button>
+  </div>
+
+  <div id="fxLayer" aria-hidden="true" hidden><canvas id="fwCanvas"></canvas><canvas id="cfCanvas"></canvas></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog class="drawer" id="settings" aria-labelledby="settingsTitle">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="box-head"><h2 id="settingsTitle" data-t="settings">Ajustes</h2><button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button></div>
+        <div class="tabs" role="tablist" aria-labelledby="settingsTitle">
+          <button type="button" role="tab" id="tab-audio" aria-controls="pan-audio" data-t="tabAudio">Sonido</button>
+          <button type="button" role="tab" id="tab-screen" aria-controls="pan-screen" data-t="tabScreen">Pantalla</button>
+          <button type="button" role="tab" id="tab-custom" aria-controls="pan-custom" data-t="tabCustom">Personalizar</button>
+          <button type="button" role="tab" id="tab-data" aria-controls="pan-data" data-t="tabData">Guardar</button>
+        </div>
+      </div>
+
+      <div role="tabpanel" id="pan-audio" aria-labelledby="tab-audio">
+        <div class="row"><span id="l-voice" data-t="voice"></span><button type="button" class="switch" role="switch" data-setting="voice" aria-labelledby="l-voice"></button></div>
+        <div class="row"><span id="l-music" data-t="music"></span><button type="button" class="switch" role="switch" data-setting="music" aria-labelledby="l-music"></button></div>
+        <div class="row"><span id="l-sound" data-t="sfx"></span><button type="button" class="switch" role="switch" data-setting="sound" aria-labelledby="l-sound"></button></div>
+        <fieldset><legend data-t="song"></legend><div class="stack" id="tracks"></div></fieldset>
+        <label class="stack"><span class="row"><span data-t="volume"></span><output id="volumeOut"></output></span><input type="range" id="volume" min="0" max="100"></label>
+        <button type="button" class="btn block" id="previewBtn"><span data-icon="play"></span><span></span></button>
+        <p class="hint" id="soundStatus" role="status"></p>
+        <canvas id="viz" width="400" height="56" aria-hidden="true" hidden></canvas>
+      </div>
+
+      <div role="tabpanel" id="pan-screen" aria-labelledby="tab-screen">
+        <fieldset><legend data-t="accent"></legend><div class="swatches" id="accents"></div></fieldset>
+        <div class="row"><span id="l-fx" data-t="particles"></span><button type="button" class="switch" role="switch" data-setting="fx" aria-labelledby="l-fx"></button></div>
+        <div class="row"><span id="l-reflect" data-t="reflect"></span><button type="button" class="switch" role="switch" data-setting="reflect" aria-labelledby="l-reflect"></button></div>
+        <p class="hint" id="rmNote" data-t="reduced" hidden></p>
+        <button type="button" class="btn block primary" id="presentBtn2"><span data-icon="expand"></span><span data-t="present"></span></button>
+        <button type="button" class="btn block" id="rehearseBtn2"><span data-icon="play"></span><span data-t="rehearse"></span></button>
+        <button type="button" class="btn block" id="fireBtn" data-t="fire"></button>
+        <button type="button" class="btn block" id="confettiBtn" data-t="conf"></button>
+      </div>
+
+      <div role="tabpanel" id="pan-custom" aria-labelledby="tab-custom">
+        <form class="stack" id="customForm" novalidate>
+          <label class="label" for="inName" data-t="name"></label>
+          <input class="field" id="inName" maxlength="40" autocomplete="given-name">
+          <label class="label" for="inMsg" data-t="msg"></label>
+          <textarea class="field" id="inMsg" rows="3" maxlength="280"></textarea>
+          <label class="label" for="inDate" data-t="date"></label>
+          <input class="field" type="datetime-local" id="inDate" aria-describedby="dateHelp dateError">
+          <p id="dateHelp" data-t="dateHelp"></p>
+          <p class="error" id="dateError" role="alert"></p>
+          <label class="label" for="inZone" data-t="zone"></label>
+          <select class="field" id="inZone"></select>
+          <button type="submit" class="btn block primary" data-t="save"></button>
+        </form>
+        <button type="button" class="btn block" id="notifBtn" data-t="notif"></button>
+        <p class="hint" data-t="notifNote"></p>
+      </div>
+
+      <div role="tabpanel" id="pan-data" aria-labelledby="tab-data">
+        <label class="check"><input type="checkbox" id="cardRes" checked><span data-t="cardRes"></span></label>
+        <button type="button" class="btn block primary" id="cardBtn"><span data-icon="download"></span><span data-t="cardBtn"></span></button>
+        <button type="button" class="btn block" id="wallBtn" data-t="wallBtn"></button>
+        <button type="button" class="btn block" id="calBtn" data-t="calBtn"></button>
+        <button type="button" class="btn block" id="linkBtn" data-t="linkBtn"></button>
+        <p class="hint" data-t="linkNote"></p>
+        <button type="button" class="btn block" id="exportBtn" data-t="exp"></button>
+        <button type="button" class="btn block" id="importBtn" data-t="imp"></button>
+        <input type="file" id="importInput" accept="application/json,.json" hidden>
+        <p class="hint" data-t="expNote"></p>
+        <button type="button" class="btn block danger" id="resetBtn" data-t="reset"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="langDlg" aria-labelledby="langTitle">
+    <div class="box">
+      <div class="box-head"><h2 id="langTitle" data-t="language">Idioma</h2><button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button></div>
+      <div class="langs">
+        <button type="button" class="btn" data-lang="es" lang="es">Español</button>
+        <button type="button" class="btn" data-lang="en" lang="en">English</button>
+        <button type="button" class="btn" data-lang="fr" lang="fr">Français</button>
+        <button type="button" class="btn" data-lang="pt" lang="pt">Português</button>
+        <button type="button" class="btn" data-lang="it" lang="it">Italiano</button>
+        <button type="button" class="btn" data-lang="de" lang="de">Deutsch</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="copyDlg" aria-labelledby="copyTitle">
+    <div class="box">
+      <div class="box-head"><h2 id="copyTitle" data-t="copyManual"></h2><button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button></div>
+      <input class="field" id="copyField" readonly aria-labelledby="copyTitle">
+    </div>
+  </dialog>
+
+  <dialog class="lightbox" id="lightbox" aria-labelledby="lbTitle">
+    <div class="lb">
+      <h2 class="sr-only" id="lbTitle" data-t="viewer"></h2>
+      <div class="lb-bar">
+        <span id="lbPos" role="status"></span>
+        <div>
+          <button type="button" class="icon-btn" id="lbDownload" data-t-label="dlOrig"><span data-icon="download"></span></button>
+          <button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button>
+        </div>
+      </div>
+      <div class="lb-row">
+        <button type="button" class="icon-btn" id="lbPrev" data-t-label="prev"><span data-icon="prev"></span></button>
+        <div class="lb-stage" id="lbStage"><img id="lbImg" alt="" draggable="false"></div>
+        <button type="button" class="icon-btn" id="lbNext" data-t-label="next"><span data-icon="next"></span></button>
+      </div>
+      <div class="meta-row">
+        <input class="field" id="lbCaption" maxlength="80" data-t-ph="capPh">
+        <input class="field" id="lbYear" maxlength="4" inputmode="numeric" data-t-ph="yearPh">
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="presentation" id="presentation" aria-labelledby="pmTitle">
+    <div class="stage dark-scope" id="stage" tabindex="-1" autofocus data-toast-host data-phase="count">
+      <h2 class="sr-only" id="pmTitle" data-t="present"></h2>
+      <div class="pm-top">
+        <span class="pm-clock" id="pmClock"></span>
+        <div class="pm-actions">
+          <button type="button" class="icon-btn" id="pmMusic" data-t-label="music" aria-pressed="false"><span data-icon="music"></span></button>
+          <button type="button" class="icon-btn" id="pmRehearse" data-t-label="rehearse"><span data-icon="play"></span></button>
+          <button type="button" class="icon-btn" id="pmFull" data-t-label="fullscreen"><span data-icon="expand"></span></button>
+          <button type="button" class="icon-btn" id="pmHelp" data-t-label="shortcuts" aria-expanded="false" aria-controls="keys"><span data-icon="help"></span></button>
+          <button type="button" class="icon-btn" data-close data-t-label="exit"><span data-icon="close"></span></button>
+        </div>
+      </div>
+      <div class="keys" id="keys" hidden>
+        <h3 data-t="shortcuts"></h3>
+        <dl>
+          <dt><kbd>F</kbd></dt><dd data-t="fullscreen"></dd>
+          <dt><kbd>M</kbd></dt><dd data-t="music"></dd>
+          <dt><kbd>E</kbd></dt><dd data-t="rehearse"></dd>
+          <dt><kbd>H</kbd></dt><dd data-t="kHelp"></dd>
+          <dt><kbd>Esc</kbd></dt><dd data-t="exit"></dd>
+        </dl>
+      </div>
+      <div class="pm-center">
+        <p class="pm-year" id="pmYear"></p>
+        <p class="pm-sub" data-t="presSub"></p>
+        <div class="pm-units">
+          <div><b class="digits" id="pmD"></b><span data-t="days"></span></div>
+          <div><b class="digits" id="pmH"></b><span data-t="hours"></span></div>
+          <div><b class="digits" id="pmM"></b><span data-t="mins"></span></div>
+          <div><b class="digits" id="pmS"></b><span data-t="secs"></span></div>
+        </div>
+        <div class="pm-year-line"><div class="ruler" aria-hidden="true"><i id="pmFill"></i></div><p id="pmPct"></p></div>
+      </div>
+      <p class="pm-big" id="pmBig" aria-hidden="true"></p>
+      <p class="pm-final" id="pmFinal" data-t="hny"></p>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="confirmDlg" role="alertdialog" aria-labelledby="confirmMsg">
+    <div class="box">
+      <p id="confirmMsg"></p>
+      <div class="row">
+        <button type="button" class="btn" data-close data-t="cancel" autofocus></button>
+        <button type="button" class="btn danger" id="confirmOk"></button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+'use strict';
+(() => {
+const LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
+const STR = {
+  pageTitle: ['Cuenta regresiva Año Nuevo {y}', 'New Year {y} Countdown', 'Compte à rebours Nouvel An {y}', 'Contagem regressiva Ano Novo {y}', 'Conto alla rovescia Capodanno {y}', 'Silvester-Countdown {y}'],
+  brand: ['Cuenta regresiva de Año Nuevo', 'New Year countdown', 'Compte à rebours du Nouvel An', 'Contagem regressiva de Ano Novo', 'Conto alla rovescia di Capodanno', 'Silvester-Countdown'],
+  skip: ['Saltar al contenido', 'Skip to content', 'Aller au contenu', 'Ir para o conteúdo', 'Vai al contenuto', 'Zum Inhalt springen'],
+  theme: ['Cambiar entre tema claro y oscuro', 'Switch light or dark theme', 'Changer de thème clair ou sombre', 'Alternar tema claro ou escuro', 'Cambia tema chiaro o scuro', 'Helles oder dunkles Design'],
+  language: ['Idioma', 'Language', 'Langue', 'Idioma', 'Lingua', 'Sprache'],
+  share: ['Compartir', 'Share', 'Partager', 'Compartilhar', 'Condividi', 'Teilen'],
+  shareText: ['Acompáñame en la cuenta regresiva de Año Nuevo.', 'Count down to the New Year with me.', 'Faisons ensemble le compte à rebours du Nouvel An.', 'Venha fazer a contagem regressiva comigo.', 'Aspettiamo insieme il nuovo anno.', 'Zähl mit mir bis zum neuen Jahr.'],
+  settings: ['Ajustes', 'Settings', 'Réglages', 'Ajustes', 'Impostazioni', 'Einstellungen'],
+  close: ['Cerrar', 'Close', 'Fermer', 'Fechar', 'Chiudi', 'Schließen'],
+  cancel: ['Cancelar', 'Cancel', 'Annuler', 'Cancelar', 'Annulla', 'Abbrechen'],
+  del: ['Eliminar', 'Delete', 'Supprimer', 'Excluir', 'Elimina', 'Löschen'],
+
+  heroA: ['Un nuevo comienzo', 'A new beginning', 'Un nouveau départ', 'Um novo começo', 'Un nuovo inizio', 'Ein neuer Anfang'],
+  heroB: ['está esperando', 'is waiting', 'vous attend', 'está esperando', 'ti aspetta', 'wartet auf dich'],
+  heroSub: ['Cada segundo trae la promesa de un nuevo capítulo lleno de posibilidades.', 'Every second brings the promise of a new chapter full of possibilities.', 'Chaque seconde porte la promesse d’un nouveau chapitre plein de possibilités.', 'Cada segundo traz a promessa de um novo capítulo cheio de possibilidades.', 'Ogni secondo porta la promessa di un nuovo capitolo pieno di possibilità.', 'Jede Sekunde verspricht ein neues Kapitel voller Möglichkeiten.'],
+  days: ['días', 'days', 'jours', 'dias', 'giorni', 'Tage'],
+  hours: ['horas', 'hours', 'heures', 'horas', 'ore', 'Stunden'],
+  mins: ['minutos', 'minutes', 'minutes', 'minutos', 'minuti', 'Minuten'],
+  secs: ['segundos', 'seconds', 'secondes', 'segundos', 'secondi', 'Sekunden'],
+  day1: ['día', 'day', 'jour', 'dia', 'giorno', 'Tag'],
+  hour1: ['hora', 'hour', 'heure', 'hora', 'ora', 'Stunde'],
+  min1: ['minuto', 'minute', 'minute', 'minuto', 'minuto', 'Minute'],
+  remain: ['Tiempo restante: {d} días, {h} horas y {m} minutos', 'Time left: {d} days, {h} hours and {m} minutes', 'Temps restant : {d} jours, {h} heures et {m} minutes', 'Tempo restante: {d} dias, {h} horas e {m} minutos', 'Tempo rimanente: {d} giorni, {h} ore e {m} minuti', 'Verbleibend: {d} Tage, {h} Stunden und {m} Minuten'],
+  yearBar: ['Avance del año', 'Progress through the year', 'Avancement de l’année', 'Progresso do ano', 'Avanzamento dell’anno', 'Jahresfortschritt'],
+  yearGone: ['Ha transcurrido el {p} % de {y}', '{p}% of {y} is behind us', '{p} % de {y} sont passés', 'Já se passaram {p}% de {y}', 'È trascorso il {p}% del {y}', '{p} % von {y} sind vorbei'],
+  present: ['Modo presentación', 'Presentation mode', 'Mode présentation', 'Modo apresentação', 'Modalità presentazione', 'Präsentationsmodus'],
+  rehearse: ['Ensayar medianoche', 'Rehearse midnight', 'Répéter minuit', 'Ensaiar a meia-noite', 'Prova la mezzanotte', 'Mitternacht proben'],
+  rehearsing: ['Ensayo de medianoche en curso', 'Midnight rehearsal running', 'Répétition de minuit en cours', 'Ensaio da meia-noite em andamento', 'Prova di mezzanotte in corso', 'Mitternachtsprobe läuft'],
+  endRehearse: ['Cancelar ensayo', 'Cancel rehearsal', 'Arrêter la répétition', 'Cancelar ensaio', 'Annulla prova', 'Probe abbrechen'],
+
+  hny: ['¡Feliz Año Nuevo!', 'Happy New Year!', 'Bonne année !', 'Feliz Ano Novo!', 'Felice anno nuovo!', 'Frohes neues Jahr!'],
+  p1: ['En este instante, cuando el tiempo marca el inicio de un nuevo ciclo, queremos recordarte que cada segundo que ahora llega es una oportunidad fresca, una página en blanco esperando ser escrita por tus manos.', 'In this very moment, as time marks the start of a new cycle, remember that every second now arriving is a fresh chance, a blank page waiting for your hand.', 'En cet instant où le temps ouvre un nouveau cycle, souvenez-vous que chaque seconde qui arrive est une chance neuve, une page blanche qui attend votre main.', 'Neste instante, quando o tempo marca o início de um novo ciclo, lembre-se de que cada segundo que chega é uma nova oportunidade, uma página em branco à espera das suas mãos.', 'In questo istante, mentre il tempo segna l’inizio di un nuovo ciclo, ricorda che ogni secondo che arriva è un’occasione nuova, una pagina bianca che aspetta la tua mano.', 'In diesem Augenblick, in dem ein neuer Abschnitt beginnt, denk daran: Jede Sekunde, die jetzt kommt, ist eine neue Chance, ein leeres Blatt, das auf deine Handschrift wartet.'],
+  p2: ['El pasado, con sus lecciones y enseñanzas, queda atrás. Las dudas, los "qué hubiera pasado si", tienen ahora un final. Lo que importa es que has llegado hasta aquí, resiliente, con la fuerza de quien ha crecido a través de cada desafío.', 'The past and its lessons are behind you. The doubts and the “what ifs” can end here. What matters is that you made it this far, resilient, with the strength of someone who grew through every challenge.', 'Le passé et ses leçons restent derrière vous. Les doutes et les « et si » s’arrêtent ici. L’essentiel est d’être arrivé jusque-là, avec la force de qui a grandi à chaque épreuve.', 'O passado e suas lições ficam para trás. As dúvidas e os “e se” terminam aqui. O que importa é que você chegou até aqui, resiliente, com a força de quem cresceu a cada desafio.', 'Il passato con le sue lezioni resta alle spalle. I dubbi e i “e se” finiscono qui. Ciò che conta è che sei arrivato fin qui, con la forza di chi è cresciuto a ogni sfida.', 'Die Vergangenheit mit ihren Lektionen liegt hinter dir. Zweifel und „Was wäre, wenn“ dürfen hier enden. Entscheidend ist, dass du es bis hierher geschafft hast, gestärkt durch jede Herausforderung.'],
+  p3: ['Este nuevo año es la prueba tangible de que las cosas pueden cambiar, de que el tiempo cura, transforma y renacen nuevas esperanzas en quien está dispuesto a recibirlas. Es la confirmación de que tú tienes el poder de escribir tu propia historia.', 'This new year is proof that things can change, that time heals and transforms, and that hope returns to those willing to welcome it. You have the power to write your own story.', 'Cette nouvelle année prouve que les choses peuvent changer, que le temps guérit et transforme, et que l’espoir renaît chez qui veut bien l’accueillir. Vous avez le pouvoir d’écrire votre histoire.', 'Este novo ano é a prova de que as coisas podem mudar, de que o tempo cura e transforma, e de que a esperança renasce em quem está disposto a recebê-la. Você pode escrever a própria história.', 'Questo nuovo anno è la prova che le cose possono cambiare, che il tempo cura e trasforma, e che la speranza rinasce in chi è pronto ad accoglierla. Hai il potere di scrivere la tua storia.', 'Dieses neue Jahr beweist, dass sich Dinge ändern können, dass Zeit heilt und verwandelt und Hoffnung zu denen zurückkehrt, die sie empfangen wollen. Du schreibst deine eigene Geschichte.'],
+  p4: ['Que cada amanecer de este nuevo año te encuentre más fuerte, más sabio, más compasivo contigo mismo y con los demás. Que los desafíos se conviertan en aprendizajes, y cada logro, por pequeño que sea, sea un motivo de celebración y gratitud.', 'May every dawn of this year find you stronger, wiser and kinder to yourself and others. May challenges become lessons, and every win, however small, a reason to celebrate and give thanks.', 'Que chaque aube de cette année vous trouve plus fort, plus sage, plus bienveillant envers vous-même et les autres. Que les épreuves deviennent des leçons, et chaque réussite, même petite, une fête.', 'Que cada amanhecer deste ano encontre você mais forte, mais sábio e mais generoso consigo e com os outros. Que os desafios virem aprendizado, e cada conquista, por menor que seja, motivo de gratidão.', 'Che ogni alba di quest’anno ti trovi più forte, più saggio, più gentile con te stesso e con gli altri. Che le sfide diventino lezioni e ogni traguardo, anche piccolo, un motivo di festa.', 'Möge dich jeder Morgen dieses Jahres stärker, weiser und milder mit dir und anderen finden. Mögen Herausforderungen zu Lektionen werden und jeder noch so kleine Erfolg ein Grund zur Dankbarkeit.'],
+  p5: ['Deseamos para ti salud que prospere, abundancia que fluya naturalmente, momentos de paz profunda en las noches tranquilas, y para tus sueños, el valor inquebrantable de perseguirlos sin pausa, sin miedo, con la certeza de que mereces conquistar todo aquello que tu corazón desea.', 'We wish you thriving health, abundance that flows naturally, deep peace on quiet nights, and the courage to chase your dreams without pause or fear, certain that you deserve what your heart longs for.', 'Nous vous souhaitons une santé florissante, une abondance naturelle, une paix profonde les soirs tranquilles, et le courage de poursuivre vos rêves sans relâche ni peur, car vous les méritez.', 'Desejamos a você saúde que floresça, abundância que flua naturalmente, paz profunda nas noites tranquilas e coragem para perseguir seus sonhos sem pausa e sem medo, porque você os merece.', 'Ti auguriamo salute che fiorisce, abbondanza che scorre naturale, pace profonda nelle notti serene e il coraggio di inseguire i tuoi sogni senza sosta e senza paura, perché li meriti.', 'Wir wünschen dir blühende Gesundheit, Fülle, die von selbst fließt, tiefen Frieden in stillen Nächten und den Mut, deine Träume ohne Zögern und ohne Angst zu verfolgen, denn du hast sie verdient.'],
+  p6: ['Que este año sea el testimonio de tu fuerza, el reflejo de tu capacidad de amar, de soñar, de crecer. Y que, cuando termine, puedas mirar atrás con la satisfacción de quien ha vivido plenamente cada día.', 'May this year bear witness to your strength and your capacity to love, dream and grow. And when it ends, may you look back with the joy of having lived each day fully.', 'Que cette année témoigne de votre force et de votre capacité à aimer, rêver et grandir. Et qu’à sa fin, vous puissiez vous retourner avec la joie d’avoir vécu pleinement chaque jour.', 'Que este ano seja testemunho da sua força e da sua capacidade de amar, sonhar e crescer. E que, ao terminar, você olhe para trás com a alegria de ter vivido plenamente cada dia.', 'Che quest’anno testimoni la tua forza e la tua capacità di amare, sognare e crescere. E che alla fine tu possa guardare indietro con la gioia di aver vissuto pienamente ogni giorno.', 'Möge dieses Jahr von deiner Stärke zeugen und von deiner Fähigkeit zu lieben, zu träumen und zu wachsen. Und am Ende mögest du zurückblicken und wissen, dass du jeden Tag ganz gelebt hast.'],
+  signoff: ['Con todo nuestro cariño, hacia un año extraordinario ✦', 'With all our love, to an extraordinary year ✦', 'Avec toute notre affection, vers une année extraordinaire ✦', 'Com todo o carinho, rumo a um ano extraordinário ✦', 'Con tutto il nostro affetto, verso un anno straordinario ✦', 'Von ganzem Herzen: auf ein außergewöhnliches Jahr ✦'],
+  nextYear: ['Contar hasta {y}', 'Count down to {y}', 'Compter jusqu’à {y}', 'Contar até {y}', 'Conto alla rovescia fino al {y}', 'Countdown bis {y}'],
+  keepCounting: ['Seguir contando', 'Keep counting', 'Continuer à compter', 'Continuar contando', 'Continua a contare', 'Weiterzählen'],
+  videoMissing: ['El video no está disponible. La celebración sigue.', 'The video is unavailable. The party goes on.', 'La vidéo est indisponible. La fête continue.', 'O vídeo não está disponível. A festa continua.', 'Il video non è disponibile. La festa continua.', 'Das Video ist nicht verfügbar. Die Feier geht weiter.'],
+
+  world: ['La medianoche alrededor del mundo', 'Midnight around the world', 'Minuit autour du monde', 'A meia-noite pelo mundo', 'La mezzanotte nel mondo', 'Mitternacht rund um die Welt'],
+  worldSub: ['Las ciudades aparecen en el orden en que celebran.', 'Cities are listed in the order they celebrate.', 'Les villes sont classées dans l’ordre où elles fêtent.', 'As cidades aparecem na ordem em que comemoram.', 'Le città sono elencate nell’ordine in cui festeggiano.', 'Die Städte stehen in der Reihenfolge, in der sie feiern.'],
+  stCele: ['Celebrando', 'Celebrating', 'En fête', 'Comemorando', 'In festa', 'Feiert'],
+  stNext: ['Próximo', 'Up next', 'Bientôt', 'Próximo', 'Prossimo', 'Gleich'],
+  stPend: ['Pendiente', 'Waiting', 'En attente', 'Aguardando', 'In attesa', 'Ausstehend'],
+
+  resTitle: ['Mis propósitos', 'My resolutions', 'Mes résolutions', 'Minhas resoluções', 'I miei propositi', 'Meine Vorsätze'],
+  resSub: ['Escríbelos, ordénalos y márcalos al cumplirlos.', 'Write them down, order them and tick them off.', 'Notez-les, classez-les et cochez-les une fois tenus.', 'Anote, ordene e marque quando cumprir.', 'Scrivili, ordinali e spuntali quando li raggiungi.', 'Aufschreiben, sortieren und abhaken.'],
+  resNew: ['Nuevo propósito', 'New resolution', 'Nouvelle résolution', 'Nova resolução', 'Nuovo proposito', 'Neuer Vorsatz'],
+  resPh: ['Escribe tu propósito…', 'Write your resolution…', 'Écrivez votre résolution…', 'Escreva sua resolução…', 'Scrivi il tuo proposito…', 'Schreib deinen Vorsatz…'],
+  add: ['Añadir', 'Add', 'Ajouter', 'Adicionar', 'Aggiungi', 'Hinzufügen'],
+  category: ['Categoría', 'Category', 'Catégorie', 'Categoria', 'Categoria', 'Kategorie'],
+  catAll: ['Todas las categorías', 'All categories', 'Toutes les catégories', 'Todas as categorias', 'Tutte le categorie', 'Alle Kategorien'],
+  cat_self: ['Personal', 'Personal', 'Personnel', 'Pessoal', 'Personale', 'Persönlich'],
+  cat_health: ['Salud', 'Health', 'Santé', 'Saúde', 'Salute', 'Gesundheit'],
+  cat_work: ['Trabajo', 'Work', 'Travail', 'Trabalho', 'Lavoro', 'Arbeit'],
+  cat_money: ['Finanzas', 'Money', 'Finances', 'Finanças', 'Finanze', 'Finanzen'],
+  cat_learn: ['Aprendizaje', 'Learning', 'Apprentissage', 'Aprendizado', 'Studio', 'Lernen'],
+  cat_bonds: ['Relaciones', 'Relationships', 'Relations', 'Relações', 'Relazioni', 'Beziehungen'],
+  filter: ['Filtrar', 'Filter', 'Filtrer', 'Filtrar', 'Filtra', 'Filtern'],
+  fAll: ['Todas', 'All', 'Toutes', 'Todas', 'Tutti', 'Alle'],
+  fPend: ['Pendientes', 'Open', 'À faire', 'Pendentes', 'Da fare', 'Offen'],
+  fDone: ['Hechas', 'Done', 'Tenues', 'Feitas', 'Fatti', 'Erledigt'],
+  resCount: ['{a} de {b} cumplidos', '{a} of {b} done', '{a} sur {b} tenues', '{a} de {b} cumpridas', '{a} di {b} completati', '{a} von {b} erledigt'],
+  resEmpty: ['Todavía no hay propósitos. Escribe el primero arriba.', 'No resolutions yet. Write the first one above.', 'Aucune résolution. Écrivez la première ci-dessus.', 'Ainda não há resoluções. Escreva a primeira acima.', 'Ancora nessun proposito. Scrivi il primo qui sopra.', 'Noch keine Vorsätze. Schreib oben den ersten.'],
+  resNoMatch: ['Nada coincide con este filtro.', 'Nothing matches this filter.', 'Rien ne correspond à ce filtre.', 'Nada corresponde a este filtro.', 'Nessun risultato per questo filtro.', 'Nichts passt zu diesem Filter.'],
+  moveUp: ['Subir «{x}»', 'Move “{x}” up', 'Monter « {x} »', 'Subir “{x}”', 'Sposta su «{x}»', '„{x}“ nach oben'],
+  moveDown: ['Bajar «{x}»', 'Move “{x}” down', 'Descendre « {x} »', 'Descer “{x}”', 'Sposta giù «{x}»', '„{x}“ nach unten'],
+  delX: ['Eliminar «{x}»', 'Delete “{x}”', 'Supprimer « {x} »', 'Excluir “{x}”', 'Elimina «{x}»', '„{x}“ löschen'],
+  resDelAsk: ['¿Eliminar «{x}»? No se puede deshacer.', 'Delete “{x}”? This cannot be undone.', 'Supprimer « {x} » ? Action définitive.', 'Excluir “{x}”? Não dá para desfazer.', 'Eliminare «{x}»? Non si può annullare.', '„{x}“ löschen? Das lässt sich nicht rückgängig machen.'],
+
+  galTitle: ['Fotos del año', 'Photos of the year', 'Photos de l’année', 'Fotos do ano', 'Foto dell’anno', 'Fotos des Jahres'],
+  galLocal: ['Se guardan solo en este navegador. Nada se sube a internet.', 'They stay in this browser. Nothing is uploaded.', 'Elles restent dans ce navigateur. Rien n’est envoyé.', 'Ficam só neste navegador. Nada é enviado.', 'Restano solo in questo browser. Nulla viene caricato.', 'Sie bleiben in diesem Browser. Nichts wird hochgeladen.'],
+  galCloud: ['Se guardan aquí y se sube una copia reducida, visible para quien tenga su enlace.', 'Saved here, and a smaller copy is uploaded that anyone with its link can see.', 'Enregistrées ici, avec une copie réduite en ligne visible par qui a le lien.', 'Salvas aqui, e uma cópia reduzida é enviada, visível a quem tiver o link.', 'Salvate qui, con una copia ridotta online visibile a chi ha il link.', 'Hier gespeichert; eine kleinere Kopie wird hochgeladen und ist per Link sichtbar.'],
+  drop: ['Arrastra fotos aquí o haz clic para elegirlas', 'Drop photos here or click to choose', 'Déposez des photos ici ou cliquez pour choisir', 'Arraste fotos aqui ou clique para escolher', 'Trascina qui le foto o fai clic per sceglierle', 'Fotos hierher ziehen oder klicken'],
+  dropHint: ['JPG, PNG, WebP o GIF de hasta 15 MB', 'JPG, PNG, WebP or GIF up to 15 MB', 'JPG, PNG, WebP ou GIF jusqu’à 15 Mo', 'JPG, PNG, WebP ou GIF de até 15 MB', 'JPG, PNG, WebP o GIF fino a 15 MB', 'JPG, PNG, WebP oder GIF bis 15 MB'],
+  capPh: ['Pie de foto (opcional)', 'Caption (optional)', 'Légende (facultative)', 'Legenda (opcional)', 'Didascalia (facoltativa)', 'Bildtext (optional)'],
+  yearPh: ['Año', 'Year', 'Année', 'Ano', 'Anno', 'Jahr'],
+  processing: ['Procesando {n} de {t}…', 'Processing {n} of {t}…', 'Traitement {n} sur {t}…', 'Processando {n} de {t}…', 'Elaborazione {n} di {t}…', 'Verarbeite {n} von {t}…'],
+  added: ['Fotos añadidas: {n}', 'Photos added: {n}', 'Photos ajoutées : {n}', 'Fotos adicionadas: {n}', 'Foto aggiunte: {n}', 'Hinzugefügte Fotos: {n}'],
+  badType: ['{f}: formato no admitido. Usa JPG, PNG, WebP o GIF.', '{f}: unsupported format. Use JPG, PNG, WebP or GIF.', '{f} : format non pris en charge. Utilisez JPG, PNG, WebP ou GIF.', '{f}: formato não aceito. Use JPG, PNG, WebP ou GIF.', '{f}: formato non supportato. Usa JPG, PNG, WebP o GIF.', '{f}: Format nicht unterstützt. Nutze JPG, PNG, WebP oder GIF.'],
+  tooBig: ['{f}: supera los 15 MB.', '{f}: larger than 15 MB.', '{f} : dépasse 15 Mo.', '{f}: passa de 15 MB.', '{f}: supera 15 MB.', '{f}: größer als 15 MB.'],
+  badImg: ['{f}: no se pudo leer la imagen.', '{f}: the image could not be read.', '{f} : image illisible.', '{f}: não foi possível ler a imagem.', '{f}: impossibile leggere l’immagine.', '{f}: Bild nicht lesbar.'],
+  galFull: ['La galería está llena. Elimina alguna foto para añadir más.', 'The gallery is full. Delete a photo to add more.', 'La galerie est pleine. Supprimez une photo pour en ajouter.', 'A galeria está cheia. Exclua uma foto para adicionar.', 'La galleria è piena. Elimina una foto per aggiungerne.', 'Die Galerie ist voll. Lösche ein Foto, um Platz zu schaffen.'],
+  upFail: ['{f}: no se pudo subir. Quedó guardada en este navegador.', '{f}: upload failed. It is saved in this browser.', '{f} : envoi échoué. La photo reste dans ce navigateur.', '{f}: falha no envio. Ficou salva neste navegador.', '{f}: caricamento fallito. È salvata in questo browser.', '{f}: Upload fehlgeschlagen. Lokal gespeichert.'],
+  noStore: ['El navegador no deja guardar fotos; se perderán al cerrar la página.', 'This browser cannot store photos; they will be lost when you close the page.', 'Ce navigateur ne peut pas stocker les photos ; elles seront perdues à la fermeture.', 'O navegador não permite salvar fotos; serão perdidas ao fechar.', 'Il browser non consente di salvare le foto; andranno perse alla chiusura.', 'Dieser Browser kann keine Fotos speichern; sie gehen beim Schließen verloren.'],
+  galEmpty: ['Añade la primera foto de este año.', 'Add the first photo of the year.', 'Ajoutez la première photo de l’année.', 'Adicione a primeira foto do ano.', 'Aggiungi la prima foto dell’anno.', 'Füge das erste Foto des Jahres hinzu.'],
+  openPhoto: ['Abrir foto {n}', 'Open photo {n}', 'Ouvrir la photo {n}', 'Abrir foto {n}', 'Apri foto {n}', 'Foto {n} öffnen'],
+  delPhoto: ['Eliminar foto', 'Delete photo', 'Supprimer la photo', 'Excluir foto', 'Elimina foto', 'Foto löschen'],
+  delPhotoAsk: ['¿Eliminar esta foto de la galería?', 'Delete this photo from the gallery?', 'Supprimer cette photo de la galerie ?', 'Excluir esta foto da galeria?', 'Eliminare questa foto dalla galleria?', 'Dieses Foto aus der Galerie löschen?'],
+  delRemoteNote: ['La copia que ya está en internet no se borra desde aquí.', 'The copy already online is not removed from here.', 'La copie déjà en ligne n’est pas supprimée d’ici.', 'A cópia já publicada não é apagada daqui.', 'La copia già online non viene rimossa da qui.', 'Die Online-Kopie wird hier nicht gelöscht.'],
+  viewer: ['Visor de fotos', 'Photo viewer', 'Visionneuse', 'Visualizador de fotos', 'Visualizzatore foto', 'Fotoanzeige'],
+  prev: ['Foto anterior', 'Previous photo', 'Photo précédente', 'Foto anterior', 'Foto precedente', 'Vorheriges Foto'],
+  next: ['Foto siguiente', 'Next photo', 'Photo suivante', 'Próxima foto', 'Foto successiva', 'Nächstes Foto'],
+  dlOrig: ['Descargar original', 'Download original', 'Télécharger l’original', 'Baixar original', 'Scarica originale', 'Original herunterladen'],
+
+  tabAudio: ['Sonido', 'Sound', 'Son', 'Som', 'Audio', 'Ton'],
+  tabScreen: ['Pantalla', 'Display', 'Affichage', 'Tela', 'Schermo', 'Anzeige'],
+  tabCustom: ['Personalizar', 'Customize', 'Personnaliser', 'Personalizar', 'Personalizza', 'Anpassen'],
+  tabData: ['Guardar', 'Save', 'Exporter', 'Salvar', 'Salva', 'Sichern'],
+  voice: ['Voz en los últimos 10 segundos', 'Voice for the last 10 seconds', 'Voix pour les 10 dernières secondes', 'Voz nos últimos 10 segundos', 'Voce negli ultimi 10 secondi', 'Stimme in den letzten 10 Sekunden'],
+  music: ['Música ambiental', 'Background music', 'Musique d’ambiance', 'Música ambiente', 'Musica di sottofondo', 'Hintergrundmusik'],
+  sfx: ['Efectos de sonido', 'Sound effects', 'Effets sonores', 'Efeitos sonoros', 'Effetti sonori', 'Soundeffekte'],
+  song: ['Canción de fondo', 'Background song', 'Chanson de fond', 'Música de fundo', 'Canzone di sottofondo', 'Hintergrundlied'],
+  volume: ['Volumen', 'Volume', 'Volume', 'Volume', 'Volume', 'Lautstärke'],
+  preview: ['Escuchar muestra', 'Play a sample', 'Écouter un extrait', 'Ouvir amostra', 'Ascolta un’anteprima', 'Probe hören'],
+  stop: ['Detener muestra', 'Stop sample', 'Arrêter l’extrait', 'Parar amostra', 'Ferma anteprima', 'Probe stoppen'],
+  playing: ['Sonando: {x}', 'Playing: {x}', 'Lecture : {x}', 'Tocando: {x}', 'In riproduzione: {x}', 'Läuft: {x}'],
+  synth: ['No hay MP3: suena un sintetizador ambiental.', 'No MP3: an ambient synth is playing.', 'Pas de MP3 : un synthé d’ambiance joue.', 'Sem MP3: toca um sintetizador ambiente.', 'Nessun MP3: suona un sintetizzatore d’ambiente.', 'Kein MP3: ein Ambient-Synthesizer spielt.'],
+  missing: ['No se encontró {f}. Suena el sintetizador.', '{f} was not found. The synth is playing.', '{f} est introuvable. Le synthé prend le relais.', '{f} não foi encontrado. Toca o sintetizador.', '{f} non trovato. Suona il sintetizzatore.', '{f} nicht gefunden. Der Synthesizer spielt.'],
+  tapSound: ['Toca la página para activar el sonido.', 'Tap the page to turn sound on.', 'Touchez la page pour activer le son.', 'Toque na página para ativar o som.', 'Tocca la pagina per attivare l’audio.', 'Tippe auf die Seite, um den Ton zu aktivieren.'],
+  accent: ['Color de acento', 'Accent color', 'Couleur d’accent', 'Cor de destaque', 'Colore principale', 'Akzentfarbe'],
+  a_oro: ['Oro', 'Gold', 'Or', 'Ouro', 'Oro', 'Gold'],
+  a_rosa: ['Rosa', 'Rose', 'Rose', 'Rosa', 'Rosa', 'Rosé'],
+  a_esmeralda: ['Esmeralda', 'Emerald', 'Émeraude', 'Esmeralda', 'Smeraldo', 'Smaragd'],
+  a_plata: ['Plata', 'Silver', 'Argent', 'Prata', 'Argento', 'Silber'],
+  a_violeta: ['Violeta', 'Violet', 'Violet', 'Violeta', 'Viola', 'Violett'],
+  particles: ['Partículas de fondo', 'Background particles', 'Particules de fond', 'Partículas de fundo', 'Particelle di sfondo', 'Hintergrundpartikel'],
+  reflect: ['Preguntas para reflexionar', 'Reflection questions', 'Questions de réflexion', 'Perguntas para refletir', 'Domande di riflessione', 'Fragen zum Nachdenken'],
+  fire: ['Lanzar fuegos', 'Launch fireworks', 'Lancer un feu d’artifice', 'Soltar fogos', 'Lancia fuochi', 'Feuerwerk zünden'],
+  conf: ['Lanzar confeti', 'Throw confetti', 'Lancer des confettis', 'Jogar confete', 'Lancia coriandoli', 'Konfetti werfen'],
+  reduced: ['Tu sistema pide menos movimiento: las animaciones están apagadas.', 'Your system asks for less motion, so animations are off.', 'Votre système demande moins de mouvement : animations désactivées.', 'O sistema pede menos movimento: animações desligadas.', 'Il sistema richiede meno movimento: animazioni disattivate.', 'Dein System wünscht weniger Bewegung: Animationen sind aus.'],
+  name: ['Tu nombre', 'Your name', 'Votre nom', 'Seu nome', 'Il tuo nome', 'Dein Name'],
+  msg: ['Tu mensaje de medianoche', 'Your midnight message', 'Votre message de minuit', 'Sua mensagem da meia-noite', 'Il tuo messaggio di mezzanotte', 'Deine Mitternachtsbotschaft'],
+  date: ['Fecha objetivo', 'Target date', 'Date cible', 'Data alvo', 'Data obiettivo', 'Zieldatum'],
+  dateHelp: ['Déjala vacía para contar hasta el 1 de enero.', 'Leave empty to count down to January 1.', 'Laissez vide pour viser le 1er janvier.', 'Deixe vazio para contar até 1º de janeiro.', 'Lascia vuoto per contare fino al 1º gennaio.', 'Leer lassen für den 1. Januar.'],
+  zone: ['Zona horaria de la medianoche', 'Time zone for midnight', 'Fuseau horaire de minuit', 'Fuso horário da meia-noite', 'Fuso orario della mezzanotte', 'Zeitzone für Mitternacht'],
+  zoneLocal: ['La de este dispositivo', 'This device’s', 'Celui de cet appareil', 'O deste aparelho', 'Quello di questo dispositivo', 'Die dieses Geräts'],
+  save: ['Guardar cambios', 'Save changes', 'Enregistrer', 'Salvar alterações', 'Salva modifiche', 'Änderungen speichern'],
+  saved: ['Cambios guardados', 'Changes saved', 'Modifications enregistrées', 'Alterações salvas', 'Modifiche salvate', 'Änderungen gespeichert'],
+  pastDate: ['Elige una fecha futura.', 'Choose a date in the future.', 'Choisissez une date future.', 'Escolha uma data futura.', 'Scegli una data futura.', 'Wähle ein Datum in der Zukunft.'],
+  notif: ['Activar avisos', 'Turn on alerts', 'Activer les alertes', 'Ativar avisos', 'Attiva avvisi', 'Hinweise aktivieren'],
+  notifNote: ['Avisan 10, 5 y 1 minuto antes, solo con la página abierta.', 'Alerts 10, 5 and 1 minutes before, only while this page is open.', 'Alertes 10, 5 et 1 minutes avant, seulement page ouverte.', 'Avisam 10, 5 e 1 minuto antes, só com a página aberta.', 'Avvisi 10, 5 e 1 minuto prima, solo a pagina aperta.', 'Hinweise 10, 5 und 1 Minute vorher, nur bei geöffneter Seite.'],
+  notifOn: ['Avisos activados', 'Alerts on', 'Alertes activées', 'Avisos ativados', 'Avvisi attivati', 'Hinweise aktiviert'],
+  notifDenied: ['El permiso está bloqueado. Actívalo en los ajustes del navegador.', 'Permission is blocked. Allow it in your browser settings.', 'Autorisation bloquée. Activez-la dans le navigateur.', 'Permissão bloqueada. Libere nas configurações do navegador.', 'Permesso bloccato. Attivalo nelle impostazioni del browser.', 'Blockiert. Erlaube es in den Browser-Einstellungen.'],
+  notifNo: ['Este navegador no admite notificaciones.', 'This browser does not support notifications.', 'Ce navigateur ne gère pas les notifications.', 'Este navegador não suporta notificações.', 'Questo browser non supporta le notifiche.', 'Dieser Browser unterstützt keine Benachrichtigungen.'],
+  notifBody: ['Quedan {m} min para el gran momento.', '{m} min to go until the big moment.', 'Plus que {m} min avant le grand moment.', 'Faltam {m} min para o grande momento.', 'Mancano {m} min al grande momento.', 'Noch {m} Min. bis zum großen Moment.'],
+  cardRes: ['Incluir propósitos cumplidos', 'Include completed resolutions', 'Inclure les résolutions tenues', 'Incluir resoluções cumpridas', 'Includi i propositi completati', 'Erledigte Vorsätze einbeziehen'],
+  cardBtn: ['Descargar tarjeta PNG', 'Download PNG card', 'Télécharger la carte PNG', 'Baixar cartão PNG', 'Scarica cartolina PNG', 'PNG-Karte herunterladen'],
+  cardLeft: ['Faltan', 'Still to go', 'Encore', 'Faltam', 'Mancano', 'Noch'],
+  wallBtn: ['Descargar fondo de pantalla', 'Download wallpaper', 'Télécharger un fond d’écran', 'Baixar papel de parede', 'Scarica sfondo', 'Hintergrundbild laden'],
+  calBtn: ['Añadir al calendario (.ics)', 'Add to calendar (.ics)', 'Ajouter à l’agenda (.ics)', 'Adicionar ao calendário (.ics)', 'Aggiungi al calendario (.ics)', 'Zum Kalender (.ics)'],
+  icsTitle: ['Medianoche de Año Nuevo {y}', 'New Year {y} midnight', 'Minuit du Nouvel An {y}', 'Meia-noite de Ano Novo {y}', 'Mezzanotte di Capodanno {y}', 'Silvester-Mitternacht {y}'],
+  linkBtn: ['Copiar enlace personalizado', 'Copy custom link', 'Copier le lien personnalisé', 'Copiar link personalizado', 'Copia link personalizzato', 'Eigenen Link kopieren'],
+  linkNote: ['El enlace lleva tu nombre, mensaje y fecha.', 'The link carries your name, message and date.', 'Le lien contient votre nom, message et date.', 'O link leva seu nome, mensagem e data.', 'Il link contiene nome, messaggio e data.', 'Der Link enthält Name, Nachricht und Datum.'],
+  copied: ['Enlace copiado', 'Link copied', 'Lien copié', 'Link copiado', 'Link copiato', 'Link kopiert'],
+  copyManual: ['Copia este enlace', 'Copy this link', 'Copiez ce lien', 'Copie este link', 'Copia questo link', 'Kopiere diesen Link'],
+  exp: ['Exportar mis datos (JSON)', 'Export my data (JSON)', 'Exporter mes données (JSON)', 'Exportar meus dados (JSON)', 'Esporta i miei dati (JSON)', 'Daten exportieren (JSON)'],
+  imp: ['Importar datos', 'Import data', 'Importer des données', 'Importar dados', 'Importa dati', 'Daten importieren'],
+  expNote: ['Incluye propósitos, ajustes y fecha. Las fotos no van en el archivo.', 'Includes resolutions, settings and date. Photos are not in the file.', 'Contient résolutions, réglages et date. Les photos n’y sont pas.', 'Inclui resoluções, ajustes e data. As fotos não vão no arquivo.', 'Include propositi, impostazioni e data. Le foto non sono incluse.', 'Enthält Vorsätze, Einstellungen und Datum, keine Fotos.'],
+  impAsk: ['Importar reemplazará tus propósitos y ajustes actuales.', 'Importing replaces your current resolutions and settings.', 'L’import remplacera vos résolutions et réglages actuels.', 'Importar substituirá suas resoluções e ajustes atuais.', 'L’importazione sostituirà propositi e impostazioni attuali.', 'Der Import ersetzt deine Vorsätze und Einstellungen.'],
+  impBad: ['Ese archivo no es una copia válida de esta app.', 'That file is not a valid backup from this app.', 'Ce fichier n’est pas une sauvegarde valide.', 'Esse arquivo não é um backup válido deste app.', 'Il file non è un backup valido di questa app.', 'Keine gültige Sicherung dieser App.'],
+  imported: ['Datos importados', 'Data imported', 'Données importées', 'Dados importados', 'Dati importati', 'Daten importiert'],
+  reset: ['Borrar mis datos', 'Delete my data', 'Supprimer mes données', 'Apagar meus dados', 'Elimina i miei dati', 'Meine Daten löschen'],
+  resetAsk: ['¿Borrar propósitos, fotos y ajustes de este navegador?', 'Delete resolutions, photos and settings from this browser?', 'Supprimer résolutions, photos et réglages de ce navigateur ?', 'Apagar resoluções, fotos e ajustes deste navegador?', 'Eliminare propositi, foto e impostazioni da questo browser?', 'Vorsätze, Fotos und Einstellungen aus diesem Browser löschen?'],
+  downloaded: ['Archivo descargado', 'File downloaded', 'Fichier téléchargé', 'Arquivo baixado', 'File scaricato', 'Datei heruntergeladen'],
+  storageFail: ['No se pudo guardar: el almacenamiento está lleno o bloqueado.', 'Could not save: storage is full or blocked.', 'Enregistrement impossible : stockage plein ou bloqué.', 'Não foi possível salvar: armazenamento cheio ou bloqueado.', 'Impossibile salvare: memoria piena o bloccata.', 'Speichern nicht möglich: Speicher voll oder gesperrt.'],
+
+  presSub: ['Falta muy poco para empezar de nuevo', 'Almost time for a fresh start', 'Bientôt un nouveau départ', 'Falta pouco para recomeçar', 'Manca poco per ricominciare', 'Gleich beginnt ein Neuanfang'],
+  exit: ['Salir', 'Exit', 'Quitter', 'Sair', 'Esci', 'Beenden'],
+  fullscreen: ['Pantalla completa', 'Full screen', 'Plein écran', 'Tela cheia', 'Schermo intero', 'Vollbild'],
+  shortcuts: ['Atajos de teclado', 'Keyboard shortcuts', 'Raccourcis clavier', 'Atalhos de teclado', 'Scorciatoie da tastiera', 'Tastenkürzel'],
+  kHelp: ['Mostrar u ocultar atajos', 'Show or hide shortcuts', 'Afficher ou masquer', 'Mostrar ou ocultar', 'Mostra o nascondi', 'Ein- oder ausblenden'],
+
+  reflTitle: ['Un momento para pensar', 'A moment to reflect', 'Un instant pour réfléchir', 'Um momento para pensar', 'Un momento per riflettere', 'Ein Moment zum Nachdenken'],
+  q1: ['¿Qué aprendiste este año?', 'What did you learn this year?', 'Qu’as-tu appris cette année ?', 'O que você aprendeu este ano?', 'Cosa hai imparato quest’anno?', 'Was hast du dieses Jahr gelernt?'],
+  q2: ['¿Cuál fue tu mayor logro?', 'What was your biggest achievement?', 'Quelle a été ta plus belle réussite ?', 'Qual foi sua maior conquista?', 'Qual è stato il tuo più grande successo?', 'Was war dein größter Erfolg?'],
+  q3: ['¿Qué deseas dejar atrás?', 'What do you want to leave behind?', 'Que veux-tu laisser derrière toi ?', 'O que você quer deixar para trás?', 'Cosa vuoi lasciarti alle spalle?', 'Was möchtest du hinter dir lassen?'],
+  q4: ['¿Cuál es tu mayor sueño para el año que viene?', 'What is your biggest dream for the coming year?', 'Quel est ton grand rêve pour l’an prochain ?', 'Qual é seu maior sonho para o próximo ano?', 'Qual è il tuo sogno per l’anno che viene?', 'Was ist dein größter Traum fürs neue Jahr?'],
+  q5: ['¿Cómo creciste como persona?', 'How did you grow as a person?', 'Comment as-tu grandi cette année ?', 'Como você cresceu como pessoa?', 'Come sei cresciuto come persona?', 'Wie bist du als Mensch gewachsen?'],
+  q6: ['¿Quién te inspiró este año?', 'Who inspired you this year?', 'Qui t’a inspiré cette année ?', 'Quem te inspirou este ano?', 'Chi ti ha ispirato quest’anno?', 'Wer hat dich dieses Jahr inspiriert?'],
+
+  newVersion: ['Hay una versión nueva.', 'A new version is ready.', 'Une nouvelle version est prête.', 'Há uma nova versão.', 'È disponibile una nuova versione.', 'Eine neue Version ist da.'],
+  update: ['Actualizar', 'Update', 'Actualiser', 'Atualizar', 'Aggiorna', 'Aktualisieren'],
+  later: ['Más tarde', 'Later', 'Plus tard', 'Depois', 'Più tardi', 'Später'],
+  updateHint: ['Cierra las demás pestañas y vuelve a abrir la página.', 'Close other tabs and reopen the page.', 'Fermez les autres onglets puis rouvrez la page.', 'Feche as outras abas e reabra a página.', 'Chiudi le altre schede e riapri la pagina.', 'Schließe andere Tabs und öffne die Seite neu.'],
+  egg: ['Encontraste la sorpresa escondida', 'You found the hidden surprise', 'Vous avez trouvé la surprise', 'Você achou a surpresa escondida', 'Hai trovato la sorpresa nascosta', 'Du hast die Überraschung gefunden'],
+};
+
+const CONFIG = Object.freeze({
+
+  uploadProxyUrl: '',
+  tracks: [
+    ['Corrido-Año-Nuevo.mp3', 'corrido del año nuevo'],
+    ['Corporativa.mp3', 'Música corporativa'],
+    ['Optimista.mp3', 'Música optimista'],
+    ['Inspiradora.mp3', 'Música inspiradora'],
+    ['Late.mp3', 'Música para pensar'],
+    ['Pop.mp3', 'Música pop'],
+  ],
+  video: 'año-nuevo.mp4',
+  celebrationWindow: 24 * 3600e3,
+  rehearsalSeconds: 15,
+  reflection: { first: 120e3, visible: 30e3, every: 300e3 },
+  photos: { maxCount: 60, maxBytes: 15 * 1024 * 1024, maxSide: 1600, quality: 0.84, types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
+  storageKey: 'nye.state.v3',
+});
+
+const ACCENTS = ['oro', 'rosa', 'esmeralda', 'plata', 'violeta'];
+const CATEGORIES = ['self', 'health', 'work', 'money', 'learn', 'bonds'];
+const WORLD = [
+  ['Pacific/Auckland', ['Auckland', 'Auckland', 'Auckland', 'Auckland', 'Auckland', 'Auckland']],
+  ['Australia/Sydney', ['Sídney', 'Sydney', 'Sydney', 'Sydney', 'Sydney', 'Sydney']],
+  ['Asia/Tokyo', ['Tokio', 'Tokyo', 'Tokyo', 'Tóquio', 'Tokyo', 'Tokio']],
+  ['Asia/Hong_Kong', ['Hong Kong', 'Hong Kong', 'Hong Kong', 'Hong Kong', 'Hong Kong', 'Hongkong']],
+  ['Asia/Kolkata', ['Nueva Delhi', 'New Delhi', 'New Delhi', 'Nova Délhi', 'Nuova Delhi', 'Neu-Delhi']],
+  ['Asia/Dubai', ['Dubái', 'Dubai', 'Dubaï', 'Dubai', 'Dubai', 'Dubai']],
+  ['Europe/Paris', ['París', 'Paris', 'Paris', 'Paris', 'Parigi', 'Paris']],
+  ['Europe/London', ['Londres', 'London', 'Londres', 'Londres', 'Londra', 'London']],
+  ['America/New_York', ['Nueva York', 'New York', 'New York', 'Nova York', 'New York', 'New York']],
+  ['America/Los_Angeles', ['Los Ángeles', 'Los Angeles', 'Los Angeles', 'Los Angeles', 'Los Angeles', 'Los Angeles']],
+  ['Pacific/Honolulu', ['Honolulu', 'Honolulu', 'Honolulu', 'Honolulu', 'Honolulu', 'Honolulu']],
+];
+const ZONE_IDS = WORLD.map(([id]) => id);
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const pad = (n) => String(n).padStart(2, '0');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const setText = (el, text) => { if (el.textContent !== String(text)) el.textContent = text; };
+
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.filter(Boolean));
+  return el;
+}
+
+const ICONS = {
+  star: '<path d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.500-2-7.500-7.500-2 7.500-2z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M19.100 4.900l-1.400 1.400M6.300 17.700l-1.400 1.400"/>',
+  moon: '<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>',
+  share: '<path d="M12 15V4M8 7.500l4-4 4 4M5 12v8h14v-8"/>',
+  sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.300"/><circle cx="8" cy="17" r="2.300"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  expand: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  up: '<path d="M6 14l6-6 6 6"/>',
+  down: '<path d="M6 10l6 6 6-6"/>',
+  prev: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13"/>',
+  download: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
+  upload: '<path d="M12 16V5M8 9l4-4 4 4M5 20h14"/>',
+  help: '<circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 114.400 2.300c-1.100.800-1.700 1.400-1.700 2.600M12 17.500v.100"/>',
+};
+function icon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'ico');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = ICONS[name];
+  return svg;
+}
+const iconBtn = (name, label, onclick, { disabled = false, cls = '', act } = {}) =>
+  h('button', { type: 'button', class: `icon-btn ${cls}`, 'aria-label': label, title: label, onclick, disabled, 'data-act': act }, icon(name));
+
+const safe = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; } },
+  del(k) { try { localStorage.removeItem(k); } catch { /* modo privado */ } },
+};
+const parseJSON = (s, fallback) => { try { return JSON.parse(s) ?? fallback; } catch { return fallback; } };
+const LEGACY_KEYS = ['voiceEnabled', 'musicEnabled', 'soundEnabled', 'language', 'theme', 'resolutions', 'photos', 'imgbb', 'name', 'cmsg', 'tdate', 'accent', 'fx', 'track', 'musicVol'];
+
+const defaults = () => ({
+  v: 3,
+  settings: { lang: 'es', theme: 'dark', accent: 'oro', voice: true, music: false, sound: true, fx: true, reflect: true, track: CONFIG.tracks[0][0], volume: 20, name: '', message: '', date: '', zone: 'local' },
+  resolutions: [],
+  meta: { dismissed: 0, legacyPhotos: false },
+});
+
+function sanitize(raw) {
+  const out = defaults();
+  if (!raw || typeof raw !== 'object') return out;
+  const src = raw.settings || {};
+  const o = out.settings;
+  const pick = (k, ok) => { if (ok(src[k])) o[k] = src[k]; };
+  const oneOf = (list) => (v) => list.includes(v);
+  pick('lang', oneOf(LANGS));
+  pick('theme', oneOf(['dark', 'light']));
+  pick('accent', oneOf(ACCENTS));
+  ['voice', 'music', 'sound', 'fx', 'reflect'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
+  pick('track', oneOf(CONFIG.tracks.map(([file]) => file)));
+  pick('volume', (v) => Number.isFinite(v) && v >= 0 && v <= 100);
+  if (typeof src.name === 'string') o.name = src.name.slice(0, 40);
+  if (typeof src.message === 'string') o.message = src.message.slice(0, 280);
+  pick('date', (v) => v === '' || Boolean(parseWall(v)));
+  pick('zone', oneOf(['local', ...ZONE_IDS]));
+
+  const seen = new Set();
+  out.resolutions = (Array.isArray(raw.resolutions) ? raw.resolutions : [])
+    .slice(0, 200)
+    .filter((r) => r && typeof r.text === 'string' && r.text.trim())
+    .map((r) => {
+      let id = typeof r.id === 'string' && /^[\w-]{1,40}$/.test(r.id) ? r.id : uid();
+      if (seen.has(id)) id = uid();
+      seen.add(id);
+      return { id, text: r.text.trim().slice(0, 100), cat: CATEGORIES.includes(r.cat) ? r.cat : 'self', done: Boolean(r.done ?? r.completed) };
+    });
+
+  if (Number.isFinite(raw.meta?.dismissed)) out.meta.dismissed = raw.meta.dismissed;
+  out.meta.legacyPhotos = Boolean(raw.meta?.legacyPhotos);
+  return out;
+}
+
+function migrateLegacy() {
+  const g = safe.get;
+  const s = { lang: g('language'), theme: g('theme'), accent: (g('accent') || '').toLowerCase(), track: g('track'), name: g('name'), message: g('cmsg'), date: g('tdate') };
+  if (g('voiceEnabled') !== null) s.voice = g('voiceEnabled') !== 'false';
+  if (g('musicEnabled') !== null) s.music = g('musicEnabled') === 'true';
+  if (g('soundEnabled') !== null) s.sound = g('soundEnabled') !== 'false';
+  if (g('fx') !== null) s.fx = g('fx') !== 'false';
+  if (g('musicVol') !== null) s.volume = Number(g('musicVol'));
+  return sanitize({ settings: s, resolutions: parseJSON(g('resolutions'), []) });
+}
+
+const Store = {
+  data: defaults(),
+  load() {
+    const raw = safe.get(CONFIG.storageKey);
+    if (raw === null) { this.data = migrateLegacy(); this.save(); return; }
+    const parsed = parseJSON(raw, null);
+    if (!parsed) safe.set(`${CONFIG.storageKey}.corrupt`, raw); 
+    this.data = sanitize(parsed);
+  },
+  save() { if (!safe.set(CONFIG.storageKey, JSON.stringify(this.data))) toast(t('storageFail')); },
+};
+
+const lang = () => Store.data.settings.lang;
+const li = () => LANGS.indexOf(lang());
+function t(key, vars) {
+  let s = STR[key] ? STR[key][li()] : key;
+  if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  return s;
+}
+const cityName = (id) => WORLD.find(([z]) => z === id)[1][li()];
+
+const partFmt = new Map();
+function zoneParts(ts, zone) {
+  if (zone === 'local') {
+    const d = new Date(ts);
+    return { y: d.getFullYear(), mo: d.getMonth() + 1, d: d.getDate(), h: d.getHours(), mi: d.getMinutes(), s: d.getSeconds() };
+  }
+  let f = partFmt.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' });
+    partFmt.set(zone, f);
+  }
+  const o = {};
+  for (const p of f.formatToParts(ts)) o[p.type] = Number(p.value);
+  return { y: o.year, mo: o.month, d: o.day, h: o.hour % 24, mi: o.minute, s: o.second };
+}
+function zoneOffset(ts, zone) {
+  const p = zoneParts(ts, zone);
+  return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s) - Math.floor(ts / 1000) * 1000) / 60000);
+}
+function wallToEpoch({ y, mo, d, h: hh = 0, mi = 0 }, zone) {
+  if (zone === 'local') return new Date(y, mo - 1, d, hh, mi).getTime();
+  const utc = Date.UTC(y, mo - 1, d, hh, mi);
+  const first = utc - zoneOffset(utc, zone) * 60000;
+  return utc - zoneOffset(first, zone) * 60000;
+}
+function parseWall(v) {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d)(?::\d\d)?)?$/.exec(typeof v === 'string' ? v : '');
+  if (!m) return null;
+  const [y, mo, d, hh, mi] = [1, 2, 3, 4, 5].map((i) => Number(m[i] || 0));
+  if (y < 2000 || y > 2200 || mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mi > 59) return null;
+  return { y, mo, d, h: hh, mi };
+}
+const fmtOffset = (min) => `GMT${min < 0 ? '−' : '+'}${Math.floor(Math.abs(min) / 60)}${Math.abs(min) % 60 ? `:${pad(Math.abs(min) % 60)}` : ''}`;
+
+const QUERY = new URLSearchParams(location.search);
+let override = {};
+function readOverride() {
+  const o = {};
+  const [name, message, date, zone] = ['nombre', 'mensaje', 'fecha', 'zona'].map((k) => QUERY.get(k));
+  if (name) o.name = name.slice(0, 40);
+  if (message) o.message = message.slice(0, 280);
+  if (zone && ZONE_IDS.includes(zone)) o.zone = zone;
+  if (parseWall(date)) { o.date = date; o.zone = o.zone || 'local'; }
+  return o;
+}
+const cfg = () => ({ ...Store.data.settings, ...override });
+
+function computeTarget(now = Date.now()) {
+  const { date, zone } = cfg();
+  const { dismissed } = Store.data.meta;
+  const wall = parseWall(date);
+  if (wall) {
+    const ts = wallToEpoch(wall, zone);
+    if (ts !== dismissed && now - ts < CONFIG.celebrationWindow) return { ts, zone, custom: true };
+  }
+  const year = zoneParts(now, zone).y;
+  const newYear = (y) => wallToEpoch({ y, mo: 1, d: 1 }, zone);
+  let ts = newYear(year);
+  if (ts === dismissed || now - ts >= CONFIG.celebrationWindow) ts = newYear(year + 1);
+  return { ts, zone, custom: false };
+}
+
+const dialogStack = [];
+function openDialog(d) {
+  if (d.open) return;
+  d._opener = document.activeElement;
+  d.showModal(); 
+  dialogStack.push(d);
+}
+function initDialog(d) {
+  let downOnBackdrop = false;
+  d.addEventListener('pointerdown', (e) => { downOnBackdrop = e.target === d; });
+  d.addEventListener('click', (e) => { if (downOnBackdrop && e.target === d) d.close(); });
+  $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => d.close()));
+  d.addEventListener('close', () => {
+    const i = dialogStack.indexOf(d);
+    if (i > -1) dialogStack.splice(i, 1);
+    const note = $('#toast');
+    if (d.contains(note)) document.body.append(note);
+    if (d._opener?.isConnected) d._opener.focus({ preventScroll: true });
+  });
+}
+
+let toastTimer = 0;
+function toast(message, ms = 3200) {
+  const el = $('#toast');
+  const top = dialogStack[dialogStack.length - 1];
+  const host = top ? (top.querySelector('[data-toast-host]') || top) : document.body;
+  if (el.parentElement !== host) host.append(el);
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.classList.remove('show'); el.textContent = ''; }, ms);
+}
+
+function ask(message, okKey = 'del') {
+  const d = $('#confirmDlg');
+  $('#confirmMsg').textContent = message;
+  $('#confirmOk').textContent = t(okKey);
+  d.returnValue = '';
+  openDialog(d);
+  return new Promise((resolve) => d.addEventListener('close', () => resolve(d.returnValue === 'ok'), { once: true }));
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: filename });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30e3);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(t('copied'));
+  } catch {
+    $('#copyField').value = text;
+    openDialog($('#copyDlg'));
+    $('#copyField').select();
+  }
+}
+
+const FX = (() => {
+  const layer = $('#fxLayer');
+  const [fw, cf] = [$('#fwCanvas'), $('#cfCanvas')];
+  const [a, b] = [fw.getContext('2d'), cf.getContext('2d')];
+  let sparks = [], bits = [], timers = [], palette = [], raf = 0, last = 0, w = 0, ht = 0;
+  const rnd = (list) => list[Math.floor(Math.random() * list.length)];
+
+  function size() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = innerWidth; ht = innerHeight;
+    for (const [canvas, ctx] of [[fw, a], [cf, b]]) {
+      canvas.width = w * dpr; canvas.height = ht * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  function readPalette() {
+    const inStage = $('#presentation').open;
+    const css = getComputedStyle(inStage ? $('#stage') : document.documentElement);
+    const light = !inStage && Store.data.settings.theme === 'light';
+    palette = [css.getPropertyValue('--accent').trim(), css.getPropertyValue('--accent-2').trim(), light ? '#9b2c4f' : '#ffffff', light ? '#1d4e89' : '#ffd700'];
+  }
+  function burst() {
+    const x = w * (0.12 + Math.random() * 0.76), y = ht * (0.12 + Math.random() * 0.4);
+    const main = rnd(palette), n = w < 600 ? 56 : 100;
+    for (let i = 0; i < n; i++) {
+      const angle = (Math.PI * 2 * i) / n + Math.random() * 0.2;
+      const speed = (0.6 + Math.random() * 0.5) * (i % 3 ? 6 : 3.2);
+      sparks.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1, decay: 0.008 + Math.random() * 0.012, c: i % 4 ? main : palette[1] });
+    }
+  }
+  function loop(ts) {
+    const k = last ? Math.min(3, (ts - last) / 16.7) : 1; 
+    last = ts;
+    a.globalCompositeOperation = 'destination-out'; 
+    a.fillStyle = `rgba(0,0,0,${Math.min(1, 0.2 * k)})`;
+    a.fillRect(0, 0, w, ht);
+    a.globalCompositeOperation = 'source-over';
+    a.lineWidth = 2.2;
+    sparks = sparks.filter((p) => (p.life -= p.decay * k) > 0);
+    for (const p of sparks) {
+      const px = p.x, py = p.y;
+      p.vx *= 0.975 ** k; p.vy = p.vy * 0.975 ** k + 0.055 * k;
+      p.x += p.vx * k; p.y += p.vy * k;
+      a.globalAlpha = p.life; a.strokeStyle = p.c;
+      a.beginPath(); a.moveTo(px, py); a.lineTo(p.x, p.y); a.stroke();
+    }
+    a.globalAlpha = 1;
+    b.clearRect(0, 0, w, ht);
+    bits = bits.filter((p) => p.y < ht + 20);
+    for (const p of bits) {
+      p.vy = Math.min(p.vy + 0.05 * k, 4);
+      p.x += (p.vx + Math.sin(p.r)) * k; p.y += p.vy * k; p.r += p.vr * k;
+      b.save(); b.translate(p.x, p.y); b.rotate(p.r); b.scale(1, 0.2 + Math.abs(Math.cos(p.r * 1.7)) * 0.8);
+      b.fillStyle = p.c; b.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); b.restore();
+    }
+    if (sparks.length || bits.length || timers.length) raf = requestAnimationFrame(loop);
+    else stop();
+  }
+  function start() {
+    readPalette();
+    layer.hidden = false;
+    if (!raf) { size(); last = 0; raf = requestAnimationFrame(loop); }
+  }
+  function fireworks(count = 12) {
+    if (RM.matches) return false;
+    start();
+    for (let i = 0; i < count; i++) {
+      const id = setTimeout(() => { timers = timers.filter((x) => x !== id); burst(); }, i * 450);
+      timers.push(id);
+    }
+    return true;
+  }
+  function confetti() {
+    if (RM.matches) return false;
+    start();
+    for (let i = bits.length; i < 240; i++) {
+      bits.push({ x: Math.random() * w, y: -20 - Math.random() * ht * 0.7, vx: (Math.random() - 0.5) * 2, vy: 1.5 + Math.random() * 2, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.2, s: 3 + Math.random() * 4, c: rnd(palette) });
+    }
+    return true;
+  }
+  function stop() {
+    cancelAnimationFrame(raf); raf = 0;
+    timers.forEach(clearTimeout); timers = []; sparks = []; bits = [];
+    a.clearRect(0, 0, w, ht); b.clearRect(0, 0, w, ht);
+    layer.hidden = true;
+  }
+  addEventListener('resize', () => { if (raf) size(); });
+  return { fireworks, confetti, stop, mount: (parent) => parent.append(layer) };
+})();
+
+const Dust = (() => {
+  const canvas = $('#dust'), ctx = canvas.getContext('2d');
+  let dots = [], raf = 0, color = '#d4af37';
+  function seed() {
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    const n = Math.min(70, Math.floor((innerWidth * innerHeight) / 20000));
+    dots = Array.from({ length: n }, () => ({ x: Math.random() * innerWidth, y: Math.random() * innerHeight, r: 0.5 + Math.random() * 1.3, v: 0.05 + Math.random() * 0.2, p: Math.random() * 6.3 }));
+  }
+  function frame() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = color;
+    for (const d of dots) {
+      d.p += 0.015; d.y -= d.v;
+      if (d.y < -5) { d.y = canvas.height + 5; d.x = Math.random() * canvas.width; }
+      ctx.globalAlpha = 0.3 + 0.25 * Math.sin(d.p);
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  const loop = () => { frame(); raf = requestAnimationFrame(loop); };
+  function sync() {
+    cancelAnimationFrame(raf); raf = 0;
+    canvas.hidden = !Store.data.settings.fx;
+    if (canvas.hidden || document.hidden) return;
+    color = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    if (RM.matches) frame(); else loop();
+  }
+  addEventListener('resize', () => { seed(); sync(); });
+  seed();
+  return { sync };
+})();
+
+const Sound = (() => {
+  let ac = null, synth = null, boost = false, previewing = false, previewTimer = 0, blocked = false;
+  const failed = new Set();
+  const player = new Audio();
+  player.loop = true;
+  player.preload = 'none';
+
+  function context() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    ac = ac || new Ctx();
+    if (ac.state === 'suspended') ac.resume().then(paint).catch(() => {});
+    return ac;
+  }
+  function tone(freq, { dur = 0.2, gain = 0.2, at = 0, type = 'sine' } = {}) {
+    const c = context();
+    if (!c) return;
+    const osc = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + at;
+    osc.type = type; osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g).connect(c.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+  }
+  const click = () => { if (Store.data.settings.sound) tone(660, { dur: 0.14, gain: 0.18, type: 'triangle' }); };
+  const bell = () => {
+    if (!Store.data.settings.sound) return;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, { dur: 2.4, gain: 0.15, at: i * 0.18 }); tone(f * 2.76, { dur: 0.9, gain: 0.03, at: i * 0.18 }); });
+  };
+
+  function startSynth() {
+    const c = context();
+    if (!c) return null;
+    const master = c.createGain(), analyser = c.createAnalyser(), filter = c.createBiquadFilter();
+    analyser.fftSize = 128;
+    filter.type = 'lowpass'; filter.frequency.value = 1100;
+    master.gain.value = 0;
+    filter.connect(master).connect(analyser).connect(c.destination);
+    const chords = [[220, 277.18, 329.63], [196, 246.94, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
+    const oscs = chords[0].map((f, i) => {
+      const o = c.createOscillator();
+      o.type = 'triangle'; o.frequency.value = f; o.detune.value = (i - 1) * 5;
+      o.connect(filter); o.start();
+      return o;
+    });
+    let n = 0, timer = 0;
+    const move = () => {
+      n = (n + 1) % chords.length;
+      oscs.forEach((o, i) => o.frequency.setTargetAtTime(chords[n][i], c.currentTime, 0.8));
+      tone(chords[n][Math.floor(Math.random() * 3)] * 4, { dur: 2, gain: 0.02 });
+      timer = setTimeout(move, 4000);
+    };
+    timer = setTimeout(move, 4000);
+    const node = {
+      analyser,
+      volume: (v) => master.gain.setTargetAtTime(v * 0.45, c.currentTime, 0.2),
+      stop() {
+        clearTimeout(timer);
+        master.gain.setTargetAtTime(0, c.currentTime, 0.1);
+        setTimeout(() => oscs.forEach((o) => o.stop()), 600);
+      },
+    };
+    node.volume(Store.data.settings.volume / 100);
+    requestAnimationFrame(visualize);
+    return node;
+  }
+  function stopSynth() { synth?.stop(); synth = null; }
+
+  function visualize() {
+    if (!synth) return;
+    const cv = $('#viz');
+    if (cv.offsetParent && !RM.matches) {
+      const x = cv.getContext('2d'), data = new Uint8Array(synth.analyser.frequencyBinCount);
+      synth.analyser.getByteFrequencyData(data);
+      x.clearRect(0, 0, cv.width, cv.height);
+      x.fillStyle = getComputedStyle(cv).color;
+      const bar = cv.width / 32;
+      for (let i = 0; i < 32; i++) {
+        const v = Math.max(2, (data[i] / 255) * cv.height);
+        x.fillRect(i * bar + 1, cv.height - v, bar - 3, v);
+      }
+    }
+    requestAnimationFrame(visualize);
+  }
+
+  function paint() {
+    const s = Store.data.settings;
+    const playing = previewing || boost || s.music;
+    const name = CONFIG.tracks.find(([f]) => f === s.track)?.[1];
+    if (synth) blocked = ac?.state !== 'running';
+    $('#soundStatus').textContent = !playing ? '' : blocked ? t('tapSound') : synth ? t('synth') : t('playing', { x: name });
+    $('#viz').hidden = !synth;
+    $('#previewBtn span').textContent = t(previewing ? 'stop' : 'preview');
+    $('#pmMusic').setAttribute('aria-pressed', String(s.music));
+  }
+
+  function apply() {
+    const s = Store.data.settings;
+    player.volume = s.volume / 100;
+    synth?.volume(s.volume / 100);
+    if (!(previewing || boost || s.music)) { player.pause(); stopSynth(); blocked = false; return paint(); }
+    if (failed.has(s.track)) { player.pause(); synth = synth || startSynth(); return paint(); }
+    stopSynth();
+    if (player.dataset.track !== s.track) { player.dataset.track = s.track; player.src = encodeURI(s.track); }
+    player.play().then(() => { blocked = false; paint(); }).catch((err) => {
+      if (err.name === 'NotAllowedError') { blocked = true; paint(); }
+      else if (err.name !== 'AbortError') fail(s.track);
+    });
+    return paint();
+  }
+  function fail(track) {
+    if (!track || failed.has(track)) return;
+    failed.add(track);
+    toast(t('missing', { f: track }));
+    apply();
+  }
+  player.addEventListener('error', () => fail(player.dataset.track));
+
+  function preview(on = !previewing) {
+    clearTimeout(previewTimer);
+    previewing = on;
+    if (on) previewTimer = setTimeout(() => preview(false), 8000);
+    apply();
+  }
+  const unlock = () => { if (blocked) { context(); apply(); } };
+  ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, true));
+
+  return { click, bell, apply, paint, preview, context, setBoost: (v) => { if (boost !== v) { boost = v; apply(); } } };
+})();
+
+const Voice = {
+  say(text, rate = 1) {
+    if (!Store.data.settings.voice || document.hidden || !window.speechSynthesis) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = { es: 'es-ES', en: 'en-US', fr: 'fr-FR', pt: 'pt-BR', it: 'it-IT', de: 'de-DE' }[lang()];
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  },
+  cancel() { window.speechSynthesis?.cancel(); },
+};
+
+const Notify = (() => {
+  const MAX_DELAY = 2147483647; 
+  let slots = [];
+  const clear = () => { slots.forEach((s) => clearTimeout(s.id)); slots = []; };
+  async function show(min) {
+    const options = { body: t('notifBody', { m: min }), tag: `nye-${min}`, icon: $('link[rel="apple-touch-icon"]').href };
+    try {
+      const reg = await navigator.serviceWorker?.getRegistration();
+      if (reg?.showNotification) await reg.showNotification(t('brand'), options);
+      else new Notification(t('brand'), options);
+    } catch { /* algunos móviles solo permiten notificar desde el service worker */ }
+  }
+  function arm(at, fn) {
+    const slot = {};
+    const step = () => {
+      const left = at - Date.now();
+      if (left > 0) slot.id = setTimeout(step, Math.min(left, MAX_DELAY));
+      else if (left > -60000) fn();
+    };
+    slots.push(slot);
+    step();
+  }
+  function schedule(target) {
+    clear();
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    [10, 5, 1].forEach((m) => { const at = target - m * 60000; if (at > Date.now()) arm(at, () => show(m)); });
+  }
+  return { schedule, clear };
+})();
+
+function setDigits(el, value) {
+  const str = String(value);
+  if (el.dataset.v === str) return;
+  el.dataset.v = str;
+  while (el.children.length < str.length) el.append(h('span'));
+  while (el.children.length > str.length) el.lastElementChild.remove();
+  [...str].forEach((ch, i) => {
+    const cell = el.children[i];
+    if (cell.textContent === ch) return;
+    cell.textContent = ch;
+    if (!RM.matches) cell.animate?.([{ transform: 'translateY(-.14em)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,.7,.2,1)' });
+  });
+  el.classList.toggle('long', str.length > 2);
+}
+function setupRings() {
+  $$('.ring .progress').forEach((c) => {
+    const length = 2 * Math.PI * c.r.baseVal.value;
+    c.dataset.length = length;
+    c.style.strokeDasharray = length;
+    c.style.strokeDashoffset = length;
+  });
+}
+function setRing(circle, fraction) {
+  const previous = Number(circle.dataset.fraction || 0);
+  circle.classList.toggle('jump', Math.abs(fraction - previous) > 0.5); 
+  circle.dataset.fraction = fraction;
+  circle.style.strokeDashoffset = Number(circle.dataset.length) * (1 - fraction);
+  circle.style.opacity = fraction > 0.001 ? 1 : 0;
+}
+
+const Countdown = (() => {
+  let target = { ts: 0, zone: 'local', custom: false };
+  let sim = null, simTimer = 0, timer = 0, lastLeft = null, celebrating = false;
+  const spoken = new Set();
+  const subscribers = [];
+  const end = () => sim ?? target.ts;
+  const year = () => zoneParts(target.ts, target.zone).y;
+
+  function showCelebration(live) {
+    celebrating = true;
+    $('#countdownBlock').hidden = true;
+    $('#celebration').hidden = false;
+    FX.fireworks(live ? 16 : 6);
+    FX.confetti();
+    Media.load();
+    if (!live) return;
+    Sound.bell();
+    Voice.say(t('hny'), 0.95);
+    Sound.setBoost(true); 
+    scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
+  }
+  function hideCelebration() {
+    celebrating = false;
+    $('#countdownBlock').hidden = false;
+    $('#celebration').hidden = true;
+    FX.stop();
+    Voice.cancel();
+    Sound.setBoost(false);
+    Media.pause();
+  }
+  function resetRun() { spoken.clear(); lastLeft = null; clearTimeout(simTimer); }
+
+  function endSim() {
+    if (sim === null) return false;
+    sim = null;
+    resetRun();
+    $('#simBar').hidden = true;
+    hideCelebration();
+    return true;
+  }
+  function tick() {
+    const now = Date.now();
+    if (sim !== null && now >= target.ts && target.ts > now - 5000) endSim(); 
+    if (sim === null && celebrating && now - target.ts >= CONFIG.celebrationWindow) { retarget(); return; }
+    const left = end() - now;
+    const secs = Math.max(0, Math.ceil(left / 1000));
+    if (left <= 0) {
+      if (!celebrating) {
+        showCelebration(lastLeft !== null && lastLeft > 0 && left > -60000);
+        if (sim !== null) simTimer = setTimeout(cancelSim, 25000);
+      }
+    } else if (secs <= 10 && !spoken.has(secs)) {
+      spoken.add(secs);
+      Voice.say(secs);
+      Sound.click();
+    }
+    lastLeft = left;
+    const frame = { now, left, secs, d: Math.floor(secs / 86400), h: Math.floor(secs / 3600) % 24, m: Math.floor(secs / 60) % 60, s: secs % 60, year: year() };
+    subscribers.forEach((fn) => fn(frame));
+  }
+  function loop() {
+    try { tick(); } finally {
+      const left = end() - Date.now();
+      const delay = left > 0 ? (left % 1000 || 1000) : 1000 - (Date.now() % 1000);
+      timer = setTimeout(loop, delay + 5);
+    }
+  }
+  function kick() { clearTimeout(timer); loop(); }
+  function paintHeadings() {
+    const zone = target.zone;
+    const date = new Intl.DateTimeFormat(lang(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: zone === 'local' ? undefined : zone }).format(target.ts);
+    $('#targetLine').textContent = zone === 'local' ? date : `${date} (${cityName(zone)})`;
+    document.title = t('pageTitle', { y: year() });
+    $('#nextYearBtn').textContent = target.custom ? t('keepCounting') : t('nextYear', { y: year() + 1 });
+    $('#fallbackYear').textContent = year();
+  }
+  function retarget() {
+    endSim();
+    if (celebrating) hideCelebration();
+    resetRun();
+    target = computeTarget();
+    Notify.schedule(target.ts);
+    paintHeadings();
+    kick();
+  }
+  function rehearse() {
+    if (sim !== null) return;
+    if (celebrating) hideCelebration();
+    resetRun();
+    Sound.context(); 
+    sim = Date.now() + CONFIG.rehearsalSeconds * 1000;
+    $('#simBar').hidden = false;
+    kick();
+  }
+  function cancelSim() { if (endSim()) kick(); }
+  function dismiss() {
+    if (sim !== null) return cancelSim();
+    Store.data.meta.dismissed = target.ts;
+    Store.save();
+    retarget();
+    return scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
+  }
+  return { retarget, rehearse, cancelSim, dismiss, kick, paintHeadings, year, subscribe: (fn) => subscribers.push(fn), target: () => target, simulating: () => sim !== null };
+})();
+
+const Media = (() => {
+  const video = $('#video');
+  video.addEventListener('error', () => { video.hidden = true; $('#videoFallback').hidden = false; });
+  return {
+    load() { if (!video.getAttribute('src')) video.src = encodeURI(CONFIG.video); },
+    pause() { video.pause(); },
+  };
+})();
+
+function initBoard() {
+  let lastMinute = -1;
+  Countdown.subscribe((f) => {
+    setDigits($('#val-d'), pad(f.d));
+    setDigits($('#val-h'), pad(f.h));
+    setDigits($('#val-m'), pad(f.m));
+    setDigits($('#val-s'), pad(f.s));
+    setRing($('#ring-d'), 1 - Math.min(f.d, 365) / 365);
+    setRing($('#ring-h'), 1 - f.h / 24);
+    setRing($('#ring-m'), 1 - f.m / 60);
+    setRing($('#ring-s'), 1 - f.s / 60);
+    $('#rings').classList.toggle('final', f.left > 0 && f.secs <= 10);
+    const minute = Math.floor(f.secs / 60);
+    if (minute !== lastMinute) { lastMinute = minute; $('#srTime').textContent = t('remain', { d: f.d, h: f.h, m: f.m }); }
+  });
+
+  let rulerKey = '';
+  Countdown.subscribe(({ now }) => {
+    const y = new Date(now).getFullYear();
+    const start = new Date(y, 0, 1).getTime();
+    const pct = ((now - start) / (new Date(y + 1, 0, 1).getTime() - start)) * 100;
+    const label = t('yearGone', { y, p: new Intl.NumberFormat(lang(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.floor(pct * 100) / 100) });
+    ['#yearFill', '#pmFill'].forEach((s) => { $(s).style.width = `${pct}%`; });
+    setText($('#yearPct'), label);
+    setText($('#pmPct'), label);
+    $('#yearBar').setAttribute('aria-valuenow', Math.floor(pct));
+    if (rulerKey !== `${y}${lang()}`) {
+      rulerKey = `${y}${lang()}`;
+      const month = new Intl.DateTimeFormat(lang(), { month: 'narrow' });
+      $('#months').replaceChildren(...Array.from({ length: 12 }, (_, i) => {
+        const cell = h('span', { text: month.format(new Date(y, i, 1)) });
+        cell.style.flexGrow = new Date(y, i + 1, 0).getDate();
+        return cell;
+      }));
+    }
+  });
+
+  const rows = ZONE_IDS.map((id) => {
+    const row = h('li', { class: 'city' }, h('span', { class: 'city-name' }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
+    $('#cities').append(row);
+    return [id, row];
+  });
+  const midnights = new Map();
+  const clocks = new Map();
+  Countdown.subscribe(({ now }) => {
+    const u = new Date(now);
+    const y = u.getUTCMonth() === 0 && u.getUTCDate() === 1 ? u.getUTCFullYear() : u.getUTCFullYear() + 1;
+    if (!midnights.has(y)) midnights.set(y, ZONE_IDS.map((z) => wallToEpoch({ y, mo: 1, d: 1 }, z)));
+    const left = midnights.get(y).map((ts) => ts - now);
+    const soonest = Math.min(...left.filter((x) => x > 0));
+    rows.forEach(([id, row], i) => {
+      const key = `${lang()}${id}`;
+      if (!clocks.has(key)) clocks.set(key, new Intl.DateTimeFormat(lang(), { timeZone: id, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      const state = left[i] <= 0 ? 'Cele' : left[i] < 3 * 3600e3 || left[i] === soonest ? 'Next' : 'Pend';
+      row.dataset.state = state;
+      const [name, time, offset, chip] = row.children;
+      setText(name, cityName(id));
+      setText(time, clocks.get(key).format(now));
+      setText(offset, fmtOffset(zoneOffset(now, id)));
+      setText(chip, t(`st${state}`));
+    });
+  });
+}
+
+const Resolutions = (() => {
+  let filter = 'all';
+  const list = () => Store.data.resolutions;
+  const visible = () => {
+    const cat = $('#catFilter').value || 'all';
+    return list().filter((r) => (filter === 'all' || (filter === 'done') === r.done) && (cat === 'all' || r.cat === cat));
+  };
+  const control = (id, act) => $(`.res[data-id="${id}"] [data-act="${act}"]:not(:disabled)`);
+
+  function commit() { Store.save(); render(); }
+  function move(id, step) {
+    const shown = visible();
+    const other = shown[shown.findIndex((r) => r.id === id) + step];
+    if (!other) return;
+    const all = list();
+    const a = all.findIndex((r) => r.id === id), b = all.indexOf(other);
+    [all[a], all[b]] = [all[b], all[a]];
+    commit();
+    (control(id, step < 0 ? 'up' : 'down') || control(id, step < 0 ? 'down' : 'up'))?.focus();
+  }
+  async function remove(id) {
+    const item = list().find((r) => r.id === id);
+    if (!item || !(await ask(t('resDelAsk', { x: item.text })))) return;
+    Store.data.resolutions = list().filter((r) => r.id !== id);
+    commit();
+    $('#resInput').focus();
+  }
+  function fillSelect(select, values, fallback) {
+    const current = select.value || fallback;
+    select.replaceChildren(...values.map((v) => h('option', { value: v, text: t(v === 'all' ? 'catAll' : `cat_${v}`) })));
+    select.value = current;
+  }
+  function render() {
+    fillSelect($('#resCat'), CATEGORIES, 'self');
+    fillSelect($('#catFilter'), ['all', ...CATEGORIES], 'all');
+    const done = list().filter((r) => r.done).length, total = list().length;
+    $('#resCount').textContent = t('resCount', { a: done, b: total });
+    $('#resMeter').style.width = `${total ? (done / total) * 100 : 0}%`;
+    $$('[data-filter]').forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === filter)));
+    const shown = visible();
+    $('#resList').replaceChildren(...shown.map((r, i) => {
+      const box = h('input', { type: 'checkbox', 'data-act': 'check' });
+      box.checked = r.done;
+      box.addEventListener('change', () => { r.done = box.checked; commit(); (control(r.id, 'check') || $('#resInput')).focus(); });
+      return h('li', { class: `res${r.done ? ' done' : ''}`, 'data-id': r.id },
+        h('label', { class: 'res-main' }, box, h('span', { class: 'res-text', text: r.text })),
+        h('span', { class: 'tag', text: t(`cat_${r.cat}`) }),
+        h('span', { class: 'res-actions' },
+          iconBtn('up', t('moveUp', { x: r.text }), () => move(r.id, -1), { disabled: i === 0, act: 'up' }),
+          iconBtn('down', t('moveDown', { x: r.text }), () => move(r.id, 1), { disabled: i === shown.length - 1, act: 'down' }),
+          iconBtn('trash', t('delX', { x: r.text }), () => remove(r.id), { act: 'del' })));
+    }));
+    $('#resEmpty').hidden = shown.length > 0;
+    $('#resEmpty').textContent = t(total ? 'resNoMatch' : 'resEmpty');
+  }
+  function init() {
+    $('#resForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('#resInput').value.trim().slice(0, 100);
+      if (!text) return $('#resInput').focus();
+      list().push({ id: uid(), text, cat: $('#resCat').value, done: false });
+      $('#resInput').value = '';
+      return commit();
+    });
+    $$('[data-filter]').forEach((btn) => btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); }));
+    $('#catFilter').addEventListener('change', render);
+  }
+  return { init, render };
+})();
+
+const PhotoDB = (() => {
+  let dbPromise = null;
+  const memory = new Map();
+  const open = () => {
+    dbPromise = dbPromise || new Promise((resolve, reject) => {
+      const rq = indexedDB.open('nye-photos', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('photos', { keyPath: 'id' });
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+    return dbPromise;
+  };
+  async function run(mode, action) {
+    const db = await open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', mode);
+      const rq = action(tx.objectStore('photos'));
+      tx.oncomplete = () => resolve(rq.result);
+      tx.onerror = tx.onabort = () => reject(tx.error);
+    });
+  }
+  return {
+    async all() { try { return await run('readonly', (s) => s.getAll()); } catch { return [...memory.values()]; } },
+    async put(rec) { try { await run('readwrite', (s) => s.put(rec)); return true; } catch { memory.set(rec.id, rec); return false; } },
+    async remove(id) { memory.delete(id); try { await run('readwrite', (s) => s.delete(id)); } catch { /* sin IndexedDB */ } },
+    async destroy() {
+      try { (await open()).close(); } catch { /* nada abierto */ }
+      dbPromise = null;
+      await new Promise((resolve) => {
+        const rq = indexedDB.deleteDatabase('nye-photos');
+        rq.onsuccess = rq.onerror = rq.onblocked = () => resolve();
+      });
+    },
+  };
+})();
+
+const Gallery = (() => {
+  let photos = [], current = 0, busy = false;
+  const urls = new Map();
+  const source = (p) => {
+    if (!p.view) return p.remote;
+    if (!urls.has(p.id)) urls.set(p.id, URL.createObjectURL(p.view));
+    return urls.get(p.id);
+  };
+  const label = (p) => [p.caption, p.year].filter(Boolean).join(', ');
+
+  async function importLegacy() {
+    if (Store.data.meta.legacyPhotos) return;
+    const old = parseJSON(safe.get('imgbb'), []);
+    let ok = true;
+    for (const [i, p] of (Array.isArray(old) ? old : []).entries()) {
+      if (!/^https:\/\//.test(p?.u)) continue;
+      const rec = { id: `legacy-${i}`, created: i, caption: '', year: '', name: `foto-${i + 1}.jpg`, view: null, original: null, remote: p.u, thumb: /^https:\/\//.test(p.t) ? p.t : p.u };
+      ok = (await PhotoDB.put(rec)) && ok;
+      if (!photos.some((x) => x.id === rec.id)) photos.push(rec);
+    }
+    if (ok) { Store.data.meta.legacyPhotos = true; Store.save(); }
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    if (file.type === 'image/gif') { bmp.close(); return file; }
+    const k = Math.min(1, CONFIG.photos.maxSide / Math.max(bmp.width, bmp.height));
+    const canvas = h('canvas', { width: Math.max(1, Math.round(bmp.width * k)), height: Math.max(1, Math.round(bmp.height * k)) });
+    const x = canvas.getContext('2d');
+    x.fillStyle = '#fff';
+    x.fillRect(0, 0, canvas.width, canvas.height);
+    x.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', CONFIG.photos.quality));
+    if (!blob) throw new Error('encode');
+    return blob;
+  }
+  async function upload(blob) {
+    const body = new FormData();
+    body.append('image', blob, 'foto.jpg');
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), 30000);
+    try {
+      const res = await fetch(CONFIG.uploadProxyUrl, { method: 'POST', body, signal: abort.signal });
+      const json = await res.json();
+      if (!res.ok || !json?.success || !/^https:\/\//.test(json.data?.url)) throw new Error('upload');
+      return json.data.url;
+    } finally { clearTimeout(timer); }
+  }
+  async function add(files) {
+    const list = [...files];
+    if (busy || !list.length) return;
+    busy = true;
+    const status = $('#upStatus');
+    const caption = $('#phCaption').value.trim().slice(0, 80);
+    const year = $('#phYear').value.trim().slice(0, 4);
+    const errors = new Set();
+    let added = 0;
+    for (const [i, file] of list.entries()) {
+      status.textContent = t('processing', { n: i + 1, t: list.length });
+      if (!CONFIG.photos.types.includes(file.type)) { errors.add(t('badType', { f: file.name })); continue; }
+      if (file.size > CONFIG.photos.maxBytes) { errors.add(t('tooBig', { f: file.name })); continue; }
+      if (photos.length >= CONFIG.photos.maxCount) { errors.add(t('galFull')); break; }
+      try {
+        const view = await shrink(file);
+        const rec = { id: uid(), created: Date.now() + i, caption, year, name: file.name.slice(0, 120), view, original: file, remote: null };
+        if (CONFIG.uploadProxyUrl) {
+          try { rec.remote = await upload(view); } catch { errors.add(t('upFail', { f: file.name })); }
+        }
+        if (!(await PhotoDB.put(rec))) errors.add(t('noStore'));
+        photos.push(rec);
+        added += 1;
+        render();
+      } catch { errors.add(t('badImg', { f: file.name })); }
+    }
+    status.textContent = [added ? t('added', { n: added }) : '', ...errors].filter(Boolean).join('\n');
+    if (added) $('#phCaption').value = '';
+    busy = false;
+  }
+  function render() {
+    $('#galleryGrid').replaceChildren(...photos.map((p, i) => {
+      const name = t('openPhoto', { n: i + 1 }) + (label(p) ? `: ${label(p)}` : '');
+      const img = h('img', { src: p.view ? source(p) : (p.thumb || p.remote), alt: '', loading: 'lazy' });
+      const fig = h('figure', { class: 'photo' },
+        h('button', { type: 'button', class: 'photo-open', 'aria-label': name, onclick: () => show(i, true) }, img),
+        label(p) && h('figcaption', { text: label(p) }),
+        iconBtn('trash', t('delPhoto'), () => remove(p.id), { cls: 'photo-del' }));
+      img.addEventListener('error', () => fig.classList.add('broken'));
+      return fig;
+    }));
+    $('#galEmpty').hidden = photos.length > 0;
+    $('#galNote').textContent = t(CONFIG.uploadProxyUrl ? 'galCloud' : 'galLocal');
+  }
+  function show(i, open = false) {
+    if (!photos.length) return;
+    current = (i + photos.length) % photos.length;
+    const p = photos[current];
+    const img = $('#lbImg');
+    img.src = source(p);
+    img.alt = p.caption || t('openPhoto', { n: current + 1 });
+    $('#lbCaption').value = p.caption;
+    $('#lbYear').value = p.year;
+    $('#lbPos').textContent = `${current + 1} / ${photos.length}`;
+    $('#lbPrev').hidden = $('#lbNext').hidden = photos.length < 2;
+    if (open) openDialog($('#lightbox'));
+  }
+  async function saveMeta() {
+    const p = photos[current];
+    if (!p) return;
+    p.caption = $('#lbCaption').value.trim().slice(0, 80);
+    p.year = $('#lbYear').value.trim().slice(0, 4);
+    await PhotoDB.put(p);
+    render();
+  }
+  async function downloadOriginal() {
+    const p = photos[current];
+    if (p.original) { download(p.original, p.name); return; }
+    try {
+      const res = await fetch(p.remote);
+      if (!res.ok) throw new Error('http');
+      download(await res.blob(), p.name);
+    } catch { window.open(p.remote, '_blank', 'noopener'); }
+  }
+  async function remove(id) {
+    const p = photos.find((x) => x.id === id);
+    if (!p || !(await ask(`${t('delPhotoAsk')}${p.remote ? ` ${t('delRemoteNote')}` : ''}`))) return;
+    await PhotoDB.remove(id);
+    if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
+    photos = photos.filter((x) => x.id !== id);
+    render();
+    $('#dropZone').focus();
+  }
+  async function init() {
+    const zone = $('#dropZone'), input = $('#photoInput');
+    $('#phYear').value = new Date().getFullYear();
+    zone.addEventListener('click', () => input.click());
+    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove('over')));
+    zone.addEventListener('drop', (e) => { e.preventDefault(); add(e.dataTransfer.files); });
+    input.addEventListener('change', async () => { await add(input.files); input.value = ''; });
+
+    $('#lbPrev').addEventListener('click', () => show(current - 1));
+    $('#lbNext').addEventListener('click', () => show(current + 1));
+    $('#lbDownload').addEventListener('click', downloadOriginal);
+    ['#lbCaption', '#lbYear'].forEach((s) => $(s).addEventListener('change', saveMeta));
+    const box = $('#lightbox'), stage = $('#lbStage');
+    box.addEventListener('keydown', (e) => {
+      if (e.target.matches('input')) return;
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    box.addEventListener('close', () => $$('.photo-open')[current]?.focus({ preventScroll: true }));
+    let from = null;
+    stage.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; stage.setPointerCapture?.(e.pointerId); });
+    stage.addEventListener('pointercancel', () => { from = null; });
+    stage.addEventListener('pointerup', (e) => {
+      if (!from) return;
+      const dx = e.clientX - from[0], dy = e.clientY - from[1];
+      from = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+    });
+
+    photos = (await PhotoDB.all()).sort((a, b) => a.created - b.created);
+    await importLegacy();
+    render();
+  }
+  return { init, render };
+})();
+
+const Cards = (() => {
+  async function loadFonts() {
+    const faces = ['400 100px Marcellus', 'italic 500 60px "Cormorant Garamond"', '400 40px Jost'];
+    try { await Promise.race([Promise.all(faces.map((f) => document.fonts.load(f))), new Promise((r) => setTimeout(r, 1500))]); } catch { /* fuente de reserva */ }
+  }
+  function wrap(x, text, maxWidth, maxLines) {
+    const lines = [];
+    let line = '';
+    for (const word of String(text).split(/\s+/).filter(Boolean)) {
+      const probe = line ? `${line} ${word}` : word;
+      if (line && x.measureText(probe).width > maxWidth) { lines.push(line); line = word; }
+      else line = probe;
+    }
+    if (line) lines.push(line);
+    if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…'; }
+    return lines.map((l) => { let s = l; while (s.length > 2 && x.measureText(s).width > maxWidth) s = `${s.slice(0, -2)}…`; return s; });
+  }
+  async function draw(wide, includeResolutions) {
+    await loadFonts();
+    const W = wide ? 1920 : 1080, H = wide ? 1080 : 1350;
+    const canvas = h('canvas', { width: W, height: H });
+    const x = canvas.getContext('2d');
+    const css = getComputedStyle($('#stage'));
+    const gold = css.getPropertyValue('--accent').trim(), champagne = css.getPropertyValue('--accent-2').trim();
+    const ivory = '#f7f4ec';
+
+    const bg = x.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#050a1a'); bg.addColorStop(1, '#101c40');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const glow = x.createRadialGradient(W / 2, H * 0.32, 0, W / 2, H * 0.32, H * 0.55);
+    glow.addColorStop(0, `${gold}38`); glow.addColorStop(1, `${gold}00`);
+    x.fillStyle = glow; x.fillRect(0, 0, W, H);
+
+    const metal = x.createLinearGradient(0, 0, W, H);
+    [champagne, gold, champagne, gold].forEach((c, i) => metal.addColorStop(i / 3, c));
+    x.strokeStyle = metal;
+    x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
+    x.lineWidth = 1.5; x.strokeRect(58, 58, W - 116, H - 116);
+    x.fillStyle = metal;
+    for (const [px, py] of [[58, 58], [W - 58, 58], [58, H - 58], [W - 58, H - 58]]) {
+      x.save(); x.translate(px, py); x.rotate(Math.PI / 4); x.fillRect(-11, -11, 22, 22); x.restore();
+    }
+
+    x.textAlign = 'center';
+    const write = (str, y, font, color) => { x.font = font; x.fillStyle = color; x.fillText(str, W / 2, y, W - 200); };
+    const serif = (px) => `400 ${px}px Marcellus, serif`;
+    const italic = (px) => `italic 500 ${px}px "Cormorant Garamond", serif`;
+    const sans = (px) => `400 ${px}px Jost, sans-serif`;
+
+    const target = Countdown.target();
+    const year = Countdown.year();
+    const left = target.ts - Date.now();
+    const settings = cfg();
+    const date = new Intl.DateTimeFormat(lang(), { dateStyle: 'full', timeStyle: 'short', timeZone: target.zone === 'local' ? undefined : target.zone }).format(target.ts);
+    const unit = left >= 864e5 ? ['days', 'day1', 864e5] : left >= 36e5 ? ['hours', 'hour1', 36e5] : ['mins', 'min1', 6e4];
+    const count = Math.max(1, Math.floor(left / unit[2]));
+    const counting = `${count} ${t(count === 1 ? unit[1] : unit[0])}`;
+
+    if (wide) {
+      write(t('brand'), 200, italic(56), champagne);
+      write(year, 590, serif(400), metal);
+      write(date, 690, sans(38), ivory);
+      write(left > 0 ? `${t('cardLeft')} ${counting}` : t('hny'), 810, italic(78), champagne);
+      if (settings.name) write(`✦ ${settings.name} ✦`, 930, italic(56), gold);
+    } else {
+      write('✦', 152, serif(56), gold);
+      write(t('brand'), 232, italic(46), champagne);
+      write(year, 550, serif(340), metal);
+      write(date, 624, sans(34), ivory);
+      x.fillStyle = metal; x.fillRect(W / 2 - 90, 668, 180, 2);
+      if (left > 0) {
+        write(t('cardLeft'), 740, italic(48), champagne);
+        write(count, 892, serif(170), metal);
+        write(t(count === 1 ? unit[1] : unit[0]), 950, italic(46), champagne);
+      } else write(t('hny'), 850, italic(100), champagne);
+      let y = 1028;
+      if (settings.name) { write(settings.name, y, italic(62), gold); y += 48; }
+      if (settings.message) {
+        x.font = italic(36);
+        wrap(x, settings.message, W - 260, 2).forEach((l) => { write(l, y, italic(36), ivory); y += 40; });
+      }
+      const done = Store.data.resolutions.filter((r) => r.done);
+      if (includeResolutions && done.length) {
+        y = Math.max(y + 26, 1140);
+        write(t('resCount', { a: done.length, b: Store.data.resolutions.length }), y, sans(32), champagne);
+        x.font = sans(28);
+        done.slice(0, Math.max(0, Math.min(3, Math.floor((1276 - y) / 38)))).forEach((r) => {
+          y += 38;
+          x.font = sans(28);
+          write(`✓ ${wrap(x, r.text, W - 300, 1)[0]}`, y, sans(28), ivory);
+        });
+      }
+    }
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+    download(blob, `${wide ? 'fondo' : 'tarjeta'}-ano-nuevo-${year}.png`);
+    toast(t('downloaded'));
+  }
+  return { card: (include) => draw(false, include), wallpaper: () => draw(true, false) };
+})();
+
+const Presentation = (() => {
+  const dlg = $('#presentation'), stage = $('#stage'), keys = $('#keys');
+  let idleTimer = 0, wake = null;
+  const fsElement = () => document.fullscreenElement || document.webkitFullscreenElement;
+  const exitFs = () => (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+  async function lock() { try { wake = await navigator.wakeLock?.request('screen'); } catch { /* sin permiso */ } }
+  function fullscreen() {
+    try {
+      const p = fsElement() ? exitFs() : (stage.requestFullscreen || stage.webkitRequestFullscreen)?.call(stage);
+      p?.catch?.(() => {});
+    } catch { /* iPhone no lo permite */ }
+  }
+  function stir() {
+    stage.classList.remove('idle');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!$('.pm-top:focus-within') && keys.hidden) stage.classList.add('idle'); }, 3500);
+  }
+  function toggleKeys(show = keys.hidden) {
+    keys.hidden = !show;
+    $('#pmHelp').setAttribute('aria-expanded', String(show));
+  }
+  function open() {
+    $$('dialog[open]').forEach((d) => d.close());
+    openDialog(dlg);
+    FX.mount(stage);
+    stir(); lock(); fullscreen();
+    Countdown.kick();
+  }
+  function init() {
+    $('#pmFull').addEventListener('click', fullscreen);
+    $('#pmHelp').addEventListener('click', () => toggleKeys());
+    $('#pmMusic').addEventListener('click', () => toggleSetting('music'));
+    const rehearsal = () => (Countdown.simulating() ? Countdown.cancelSim() : Countdown.rehearse());
+    $('#pmRehearse').addEventListener('click', rehearsal);
+    ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach((ev) => dlg.addEventListener(ev, stir));
+    dlg.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      const actions = { f: fullscreen, m: () => toggleSetting('music'), e: rehearsal, h: () => toggleKeys(), '?': () => toggleKeys() };
+      const run = actions[e.key.toLowerCase()];
+      if (run) { e.preventDefault(); run(); }
+    });
+    dlg.addEventListener('cancel', (e) => { if (!keys.hidden) { e.preventDefault(); toggleKeys(false); } });
+    dlg.addEventListener('close', () => {
+      clearTimeout(idleTimer);
+      toggleKeys(false);
+      FX.mount(document.body);
+      if (fsElement()) exitFs()?.catch?.(() => {});
+      wake?.release?.().catch(() => {});
+      wake = null;
+      Voice.cancel();
+      Countdown.cancelSim();
+    });
+    let lastSecond = -1;
+    Countdown.subscribe((f) => {
+      if (!dlg.open) return;
+      setText($('#pmClock'), new Date(f.now).toLocaleTimeString(lang()));
+      setText($('#pmYear'), f.year);
+      setDigits($('#pmD'), pad(f.d));
+      setDigits($('#pmH'), pad(f.h));
+      setDigits($('#pmM'), pad(f.m));
+      setDigits($('#pmS'), pad(f.s));
+      stage.dataset.phase = f.left <= 0 ? 'done' : f.secs <= 10 ? 'last' : 'count';
+      if (f.left > 0 && f.secs <= 10 && f.secs !== lastSecond) {
+        lastSecond = f.secs;
+        const big = $('#pmBig');
+        big.textContent = f.secs;
+        if (!RM.matches) big.animate?.([{ transform: 'scale(1.35)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
+    });
+  }
+  return { init, open, relock: () => { if (dlg.open) lock(); } };
+})();
+
+const Reflection = (() => {
+  const box = $('#reflection');
+  let timer = 0, index = Math.floor(Math.random() * 6);
+  const paint = () => { $('#reflQ').textContent = t(`q${index + 1}`); };
+  function plan(ms) { clearTimeout(timer); if (Store.data.settings.reflect) timer = setTimeout(show, ms); }
+  function hideLater() { clearTimeout(timer); timer = setTimeout(dismiss, CONFIG.reflection.visible); }
+  function dismiss() { box.hidden = true; plan(CONFIG.reflection.every); }
+  function show() {
+    if (document.hidden || dialogStack.length || !$('#celebration').hidden) { plan(60000); return; }
+    index = (index + 1) % 6;
+    paint();
+    box.hidden = false;
+    hideLater();
+  }
+  ['pointerenter', 'focusin'].forEach((ev) => box.addEventListener(ev, () => clearTimeout(timer)));
+  ['pointerleave', 'focusout'].forEach((ev) => box.addEventListener(ev, () => { if (!box.hidden) hideLater(); }));
+  $('#reflClose').addEventListener('click', dismiss);
+  return { sync() { box.hidden = true; plan(CONFIG.reflection.first); }, paint };
+})();
+
+function applyLook() {
+  const { theme, accent } = Store.data.settings;
+  const root = document.documentElement;
+  root.dataset.theme = theme;
+  root.dataset.accent = accent;
+  $('meta[name="theme-color"]').content = theme === 'dark' ? '#050a1a' : '#f7f4ec';
+  $('#themeBtn').replaceChildren(icon(theme === 'dark' ? 'sun' : 'moon'));
+  Dust.sync();
+}
+
+function syncControls() {
+  const s = Store.data.settings;
+  $$('[data-setting]').forEach((b) => b.setAttribute('aria-checked', String(s[b.dataset.setting])));
+  $('#volume').value = s.volume;
+  $('#volumeOut').textContent = `${s.volume} %`;
+}
+
+function toggleSetting(key) {
+  const s = Store.data.settings;
+  s[key] = !s[key];
+  Store.save();
+  syncControls();
+  if (key === 'voice' && !s.voice) Voice.cancel();
+  if (key === 'music') Sound.apply();
+  if (key === 'fx') Dust.sync();
+  if (key === 'reflect') Reflection.sync();
+}
+
+function renderChoices() {
+  const s = Store.data.settings;
+  $('#tracks').replaceChildren(...CONFIG.tracks.map(([file, name]) => {
+    const radio = h('input', { type: 'radio', name: 'track', value: file });
+    radio.checked = file === s.track;
+    radio.addEventListener('change', () => { s.track = file; Store.save(); Sound.apply(); });
+    return h('label', { class: 'choice' }, radio, h('span', { text: name }));
+  }));
+  $('#accents').replaceChildren(...ACCENTS.map((accent) => {
+    const radio = h('input', { type: 'radio', name: 'accent', value: accent, 'aria-label': t(`a_${accent}`) });
+    radio.checked = accent === s.accent;
+    radio.addEventListener('change', () => { s.accent = accent; Store.save(); applyLook(); });
+    return h('label', { class: 'swatch', 'data-swatch': accent, title: t(`a_${accent}`) }, radio);
+  }));
+  const zone = $('#inZone');
+  const current = zone.value || cfg().zone;
+  zone.replaceChildren(...['local', ...ZONE_IDS].map((z) => h('option', { value: z, text: z === 'local' ? t('zoneLocal') : cityName(z) })));
+  zone.value = current;
+  $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === s.lang)));
+}
+
+function fillCustomForm() {
+  const s = cfg();
+  $('#inName').value = s.name;
+  $('#inMsg').value = s.message;
+  $('#inDate').value = s.date.length === 10 ? `${s.date}T00:00` : s.date;
+  $('#inZone').value = s.zone;
+  $('#dateError').textContent = '';
+  $('#inDate').removeAttribute('aria-invalid');
+}
+
+function paintPersonal() {
+  const { name, message } = cfg();
+  for (const [sel, value] of [['#greet', name && `✦ ${name} ✦`], ['#customMsg', message]]) {
+    $(sel).textContent = value;
+    $(sel).hidden = !value;
+  }
+}
+
+function renderAll() {
+  document.documentElement.lang = lang();
+  $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
+  $$('[data-t-label]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.tLabel)); el.title = t(el.dataset.tLabel); });
+  $$('[data-t-ph]').forEach((el) => { el.placeholder = t(el.dataset.tPh); el.setAttribute('aria-label', t(el.dataset.tPh)); });
+  renderChoices();
+  Resolutions.render();
+  Gallery.render();
+  Countdown.paintHeadings();
+  paintPersonal();
+  syncControls();
+  Sound.paint();
+  Reflection.paint();
+  $('#rmNote').hidden = !RM.matches;
+}
+
+function exportData() {
+  const { settings, resolutions } = Store.data;
+  const json = JSON.stringify({ app: 'nye-countdown', v: 3, exportedAt: new Date().toISOString(), settings, resolutions }, null, 2);
+  download(new Blob([json], { type: 'application/json' }), 'ano-nuevo-datos.json');
+  toast(t('downloaded'));
+}
+
+async function importData(file) {
+  if (!file) return;
+  let json = null;
+  if (file.size <= 512 * 1024) json = parseJSON(await file.text(), null);
+  if (json?.app !== 'nye-countdown' || json.v !== 3) { toast(t('impBad')); return; }
+  if (!(await ask(t('impAsk'), 'imp'))) return;
+  const { legacyPhotos } = Store.data.meta;
+  Store.data = sanitize(json);
+  Store.data.meta = { dismissed: 0, legacyPhotos };
+  Store.save();
+  override = {};
+  applyLook();
+  Countdown.retarget();
+  renderAll();
+  fillCustomForm();
+  Sound.apply();
+  Reflection.sync();
+  toast(t('imported'));
+}
+
+async function resetAll() {
+  if (!(await ask(t('resetAsk')))) return;
+  [...LEGACY_KEYS, CONFIG.storageKey, `${CONFIG.storageKey}.corrupt`].forEach((k) => safe.del(k));
+  await PhotoDB.destroy();
+  location.replace(location.pathname);
+}
+
+function shareLink() {
+  const s = cfg();
+  const p = new URLSearchParams();
+  if (s.name) p.set('nombre', s.name);
+  if (s.message) p.set('mensaje', s.message);
+  if (s.date) p.set('fecha', s.date);
+  if (s.zone !== 'local') p.set('zona', s.zone);
+  const query = p.toString();
+  return location.href.split(/[?#]/)[0] + (query ? `?${query}` : '');
+}
+
+async function share() {
+  const url = shareLink();
+  if (navigator.share) {
+    try { await navigator.share({ title: t('brand'), text: t('shareText'), url }); return; }
+    catch (err) { if (err.name === 'AbortError') return; }
+  }
+  await copyText(url);
+}
+
+function downloadCalendar() {
+  const { ts } = Countdown.target();
+  const year = Countdown.year();
+  const stamp = (d) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  const clean = (s) => s.replace(/\\/g, '\\\\').replace(/[,;]/g, '\\$&').replace(/\n/g, '\\n');
+  const title = clean(t('icsTitle', { y: year }));
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//nye-countdown//ES', 'CALSCALE:GREGORIAN',
+    'BEGIN:VEVENT', `UID:nye-${ts}@countdown.local`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(ts - 5 * 60000)}`, `DTEND:${stamp(ts + 25 * 60000)}`,
+    `SUMMARY:${title}`, `DESCRIPTION:${clean(t('brand'))}`,
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${title}`, 'TRIGGER:-PT10M', 'END:VALARM',
+    'END:VEVENT', 'END:VCALENDAR'];
+  download(new Blob([`${lines.join('\r\n')}\r\n`], { type: 'text/calendar;charset=utf-8' }), `ano-nuevo-${year}.ics`);
+  toast(t('downloaded'));
+}
+
+function initServiceWorker() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
+  let waiting = null, asked = false;
+  const offer = (worker) => { waiting = worker; $('#updateBar').hidden = false; };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (asked) location.reload(); });
+  $('#updateLater').addEventListener('click', () => { $('#updateBar').hidden = true; });
+  $('#updateNow').addEventListener('click', () => {
+    if (!waiting) return;
+    asked = true;
+    if (waiting.state === 'activated' || waiting.state === 'activating') { location.reload(); return; }
+    waiting.postMessage({ type: 'SKIP_WAITING' }); 
+    setTimeout(() => toast(t('updateHint'), 6000), 3000);
+  });
+  addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+      if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const worker = reg.installing;
+        worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker); });
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    } catch { /* sin sw.js la página funciona igual */ }
+  });
+}
+
+function initTabs() {
+  const tabs = $$('[role="tab"]');
+  const select = (tab, focus) => {
+    tabs.forEach((x) => {
+      const on = x === tab;
+      x.setAttribute('aria-selected', String(on));
+      x.tabIndex = on ? 0 : -1;
+      $(`#${x.getAttribute('aria-controls')}`).hidden = !on;
+    });
+    if (focus) tab.focus();
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', (e) => {
+      const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      select(tabs[(next + tabs.length) % tabs.length], true);
+    });
+  });
+  select(tabs[0]);
+}
+
+function initControls() {
+  const on = (sel, ev, fn) => $(sel).addEventListener(ev, fn);
+  on('#themeBtn', 'click', () => {
+    const s = Store.data.settings;
+    s.theme = s.theme === 'dark' ? 'light' : 'dark';
+    Store.save();
+    applyLook();
+  });
+  on('#langBtn', 'click', () => openDialog($('#langDlg')));
+  $$('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+    Store.data.settings.lang = b.dataset.lang;
+    Store.save();
+    renderAll();
+    Countdown.kick();
+    $('#langDlg').close();
+  }));
+  on('#shareBtn', 'click', share);
+  on('#settingsBtn', 'click', () => { fillCustomForm(); openDialog($('#settings')); });
+  $$('[data-setting]').forEach((b) => b.addEventListener('click', () => toggleSetting(b.dataset.setting)));
+  on('#volume', 'input', (e) => {
+    Store.data.settings.volume = Number(e.target.value);
+    Store.save();
+    syncControls();
+    Sound.apply();
+  });
+  on('#previewBtn', 'click', () => Sound.preview());
+  on('#settings', 'close', () => Sound.preview(false));
+
+  const closeThen = (fn) => () => { $('#settings').close(); if (fn() === false) toast(t('reduced')); };
+  on('#fireBtn', 'click', closeThen(() => FX.fireworks(8)));
+  on('#confettiBtn', 'click', closeThen(() => FX.confetti()));
+  on('#presentBtn', 'click', Presentation.open);
+  on('#presentBtn2', 'click', Presentation.open);
+  on('#rehearseBtn', 'click', () => { Countdown.rehearse(); $('#simStop').focus(); });
+  on('#rehearseBtn2', 'click', () => { $('#settings').close(); Countdown.rehearse(); scrollTo({ top: 0 }); });
+  on('#simStop', 'click', () => { Countdown.cancelSim(); $('#rehearseBtn').focus(); });
+  on('#nextYearBtn', 'click', Countdown.dismiss);
+
+  on('#customForm', 'submit', (e) => {
+    e.preventDefault();
+    const date = $('#inDate').value, zone = $('#inZone').value, wall = parseWall(date);
+    if (wall && date !== Store.data.settings.date && wallToEpoch(wall, zone) <= Date.now()) {
+      $('#dateError').textContent = t('pastDate');
+      $('#inDate').setAttribute('aria-invalid', 'true');
+      $('#inDate').focus();
+      return;
+    }
+    Object.assign(Store.data.settings, { name: $('#inName').value.trim(), message: $('#inMsg').value.trim(), date, zone });
+    Store.data.meta.dismissed = 0;
+    Store.save();
+    override = {};
+    try { history.replaceState(null, '', location.pathname); } catch { /* file:// */ }
+    Countdown.retarget();
+    paintPersonal();
+    fillCustomForm();
+    toast(t('saved'));
+  });
+  on('#notifBtn', 'click', async () => {
+    if (!('Notification' in window)) { toast(t('notifNo')); return; }
+    const permission = await Notification.requestPermission();
+    if (permission === 'granted') Notify.schedule(Countdown.target().ts);
+    toast(t(permission === 'granted' ? 'notifOn' : 'notifDenied'));
+  });
+
+  on('#cardBtn', 'click', () => Cards.card($('#cardRes').checked));
+  on('#wallBtn', 'click', () => Cards.wallpaper());
+  on('#calBtn', 'click', downloadCalendar);
+  on('#linkBtn', 'click', () => copyText(shareLink()));
+  on('#exportBtn', 'click', exportData);
+  on('#importBtn', 'click', () => $('#importInput').click());
+  on('#importInput', 'change', async (e) => { await importData(e.target.files[0]); e.target.value = ''; });
+  on('#resetBtn', 'click', resetAll);
+  on('#confirmOk', 'click', () => $('#confirmDlg').close('ok'));
+}
+
+function initDelight() {
+  document.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || RM.matches) return;
+    const card = e.target.closest?.('.sheen');
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true });
+  const konami = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a'];
+  let step = 0;
+  document.addEventListener('keydown', (e) => {
+    if (e.target.matches?.('input, textarea, select')) return;
+    const key = e.key.toLowerCase();
+    step = key === konami[step] ? step + 1 : Number(key === konami[0]);
+    if (step === konami.length) { step = 0; if (FX.confetti()) toast(t('egg')); }
+  });
+  document.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('button, input, textarea, select, a, label, dialog, .band')) FX.fireworks(5);
+  });
+}
+
+function boot() {
+  Store.load();
+  override = readOverride();
+  $$('[data-icon]').forEach((el) => el.replaceWith(icon(el.dataset.icon)));
+  $$('dialog').forEach(initDialog);
+  setupRings();
+  initTabs();
+  initBoard();
+  Resolutions.init();
+  Presentation.init();
+  initControls();
+  initDelight();
+  applyLook();
+  Countdown.retarget(); 
+  renderAll();
+  Sound.apply();
+  Reflection.sync();
+  Gallery.init().catch(() => {});
+  initServiceWorker();
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) Voice.cancel();
+    else { Countdown.kick(); Presentation.relock(); }
+    Dust.sync();
+  });
+  addEventListener('pagehide', () => Voice.cancel());
+  RM.addEventListener?.('change', () => { if (RM.matches) FX.stop(); Dust.sync(); $('#rmNote').hidden = !RM.matches; });
+
+  const section = { resolutions: 'resolutions', gallery: 'photos' }[QUERY.get('action')];
+  if (section) addEventListener('load', () => setTimeout(() => document.getElementById(section).scrollIntoView({ block: 'start' }), 300));
+}
+boot();
+})();
+  </script>
+</body>
+</html>
