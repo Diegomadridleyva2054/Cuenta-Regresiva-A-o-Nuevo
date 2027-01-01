@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://i.ibb.co; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://i.ibb.co https://api.imgbb.com https://geocoding-api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com wss://firestore.googleapis.com; frame-src https://new-year-dml.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'">
   <meta name="description" content="Cuenta regresiva interactiva hacia el Año Nuevo con música, fuegos artificiales, propósitos y galería.">
   <meta name="theme-color" content="#050a1a">
   <meta name="mobile-web-app-capable" content="yes">
@@ -357,9 +357,42 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
 .segmented.block{display:flex;width:100%}
 .segmented.block button{flex:1}
 @media (hover:none),(max-width:640px){.tv-mode .reflection{display:none}}
-  </style>
+  /* Glasspouring: carga inicial, entrada escalonada y transiciones de diálogos y pestañas. */
+#loader{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#17224a,#050a1a);transition:opacity .7s ease,visibility .7s}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+#loader .ld-blob{position:absolute;width:60vmin;height:60vmin;border-radius:46% 54% 52% 48%/50% 44% 56% 50%;background:radial-gradient(circle at 35% 30%,rgba(255,236,180,.85),rgba(212,160,60,.35) 55%,transparent 70%);filter:blur(10px);mix-blend-mode:screen;opacity:.9}
+#loader .ld-blob.b2{width:44vmin;height:44vmin;opacity:.7}
+#loader .ld-glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%)}
+@media (prefers-reduced-motion:no-preference){
+  #loader .ld-blob{animation:nyePour 4.6s ease-in-out infinite}
+  #loader .ld-blob.b2{animation:nyePour 6.2s ease-in-out infinite reverse}
+  #loader .ld-glint{transform:translateX(-100%);animation:nyeGlint 2.2s ease-in-out infinite}
+  @keyframes nyePour{0%,100%{transform:translate(-8%,4%) scale(1) rotate(0)}50%{transform:translate(8%,-6%) scale(1.08) rotate(12deg)}}
+  @keyframes nyeGlint{to{transform:translateX(100%)}}
+  @keyframes nyeGlassIn{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+  @keyframes nyeRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  @keyframes nyeSheen{from{background-position:0% 0}to{background-position:100% 0}}
+  dialog[open]{animation:nyeGlassIn .5s cubic-bezier(.2,.7,.2,1)}
+  dialog[open]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 48%,transparent 62%);background-size:250% 100%;animation:nyeSheen 1.2s ease-out .05s both}
+  [role="tabpanel"]:not([hidden]){animation:nyeGlassIn .45s ease}
+  main > section{animation:nyeRise .8s cubic-bezier(.2,.7,.2,1) backwards}
+  main > section:nth-child(2){animation-delay:.08s}
+  main > section:nth-child(3){animation-delay:.16s}
+  main > section:nth-child(4){animation-delay:.24s}
+  main > section:nth-child(5){animation-delay:.32s}
+  main > section:nth-child(n+6){animation-delay:.4s}
+}
+.geo-list{list-style:none;padding:0;margin:.5rem 0;display:grid;gap:.5rem}
+.geo-item{display:flex;flex-wrap:wrap;gap:.35rem .6rem;align-items:center}
+.geo-item small{opacity:.7;flex-basis:100%}
+.wish{position:fixed;left:50%;bottom:max(1rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(92vw,440px);display:grid;gap:.5rem;padding:.9rem 1rem;border-radius:16px;background:rgba(8,12,30,.88);color:#f4ecd8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+.wish[hidden],.burn[hidden]{display:none !important}
+.burn{position:fixed;left:50%;bottom:7rem;transform:translateX(-50%);z-index:61;max-width:90vw;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#f4ecd8;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+@media (prefers-reduced-motion:no-preference){.burn{animation:nyeBurn 2.6s ease-in forwards}@keyframes nyeBurn{0%{opacity:1;transform:translate(-50%,0)}70%{opacity:.7;filter:blur(1px)}100%{opacity:0;transform:translate(-50%,-120px) scale(.9);filter:blur(4px)}}}
+</style>
 </head>
 <body>
+<div id="loader" aria-hidden="true"><div class="ld-blob"></div><div class="ld-blob b2"></div><div class="ld-glint"></div></div>
   <a class="skip" href="#main" data-t="skip">Saltar al contenido</a>
   <canvas id="dust" aria-hidden="true"></canvas>
   <svg class="defs" aria-hidden="true" focusable="false">
@@ -372,7 +405,7 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
       <button type="button" class="icon-btn" id="themeBtn" data-t-label="theme"></button>
       <button type="button" class="icon-btn" id="langBtn" data-t-label="language"><span data-icon="globe"></span></button>
       <button type="button" class="icon-btn" id="shareBtn" data-t-label="share"><span data-icon="share"></span></button>
-      <button type="button" class="icon-btn" id="settingsBtn" data-t-label="settings" aria-haspopup="dialog"><span data-icon="sliders"></span></button>
+      <button type="button" class="icon-btn" id="accountBtn" data-t-label="account" aria-haspopup="dialog"><span data-icon="user"></span></button> <button type="button" class="icon-btn" id="settingsBtn" data-t-label="settings" aria-haspopup="dialog"><span data-icon="sliders"></span></button>
     </div>
   </header>
 
@@ -468,6 +501,14 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
           <input class="field" id="phCaption" maxlength="80" data-t-ph="capPh">
           <input class="field" id="phYear" maxlength="4" inputmode="numeric" data-t-ph="yearPh">
         </div>
+        <div class="meta-row">
+          <input class="field" id="galSearch" type="search" maxlength="80" data-t-ph="searchPh">
+          <select class="field" id="phRotate" data-t-label="rotLabel"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+        </div>
+        <div class="meta-row">
+          <input class="field" id="photoUrl" type="url" inputmode="url" data-t-ph="urlPh">
+          <button type="button" class="btn" id="photoUrlBtn" data-t="urlAdd"></button>
+        </div>
         <button type="button" class="drop" id="dropZone"><span data-icon="upload"></span><span data-t="drop">Arrastra fotos aquí o haz clic para elegirlas</span><small data-t="dropHint"></small></button>
         <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
         <p class="up-status" id="upStatus" role="status"></p>
@@ -491,6 +532,11 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
   <div id="fxLayer" aria-hidden="true" hidden><canvas id="fwCanvas"></canvas><canvas id="cfCanvas"></canvas></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <div class="wish" id="wishBox" hidden>
+    <p data-t="wishTitle"></p>
+    <input class="field" id="wishInput" maxlength="120" autocomplete="off" data-t-ph="wishPh">
+    <button type="button" class="btn primary" id="wishBtn" data-t="wishBtn"></button>
+  </div>
   <dialog class="drawer" id="settings" aria-labelledby="settingsTitle">
     <div class="panel">
       <div class="panel-head">
@@ -572,6 +618,25 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
           <select class="field" id="inZone"></select>
           <button type="submit" class="btn block primary" data-t="save"></button>
         </form>
+        <div class="geo">
+          <label class="label" for="geoQuery" data-t="geoLabel"></label>
+          <input class="field" id="geoQuery" type="search" autocomplete="off" data-t-ph="geoPh">
+          <p class="hint" id="geoMsg" role="status" aria-live="polite"></p>
+          <ul class="geo-list" id="geoResults"></ul>
+        </div>
+        <div class="rituals">
+          <p class="label" data-t="ritTitle"></p>
+          <div class="row"><span id="l-rit-toast" data-t="ritToast"></span><button type="button" class="switch" role="switch" data-ritual="toast" aria-labelledby="l-rit-toast"></button></div>
+          <div class="row"><span id="l-rit-wishes" data-t="ritWishes"></span><button type="button" class="switch" role="switch" data-ritual="wishes" aria-labelledby="l-rit-wishes"></button></div>
+          <div class="row"><span id="l-rit-bells" data-t="ritBells"></span><button type="button" class="switch" role="switch" data-ritual="bells" aria-labelledby="l-rit-bells"></button></div>
+        </div>
+        <div class="geo" id="countBox">
+          <p class="label" data-t="countTitle"></p>
+          <ul class="geo-list" id="countList"></ul>
+          <button type="button" class="btn block" id="saveCountBtn" data-t="countSave"></button>
+          <p class="label" data-t="worldExtraTitle"></p>
+          <ul class="geo-list" id="worldList"></ul>
+        </div>
         <button type="button" class="btn block" id="notifBtn" data-t="notif"></button>
         <p class="hint" data-t="notifNote"></p>
 
@@ -727,6 +792,31 @@ const STR = {
   share: ['Compartir', 'Share', 'Partager', 'Compartilhar', 'Condividi', 'Teilen'],
   shareText: ['Acompáñame en la cuenta regresiva de Año Nuevo.', 'Count down to the New Year with me.', 'Faisons ensemble le compte à rebours du Nouvel An.', 'Venha fazer a contagem regressiva comigo.', 'Aspettiamo insieme il nuovo anno.', 'Zähl mit mir bis zum neuen Jahr.'],
   settings: ['Ajustes', 'Settings', 'Réglages', 'Ajustes', 'Impostazioni', 'Einstellungen'],
+  account: ['Cuenta', 'Account', 'Compte', 'Conta', 'Account', 'Konto'],
+  accLocal: ['Sin cuenta: tus datos se guardan solo en este navegador.', 'No account: your data is saved only in this browser.', 'Sans compte : vos données sont enregistrées uniquement dans ce navigateur.', 'Sem conta: seus dados ficam salvos somente neste navegador.', 'Senza account: i tuoi dati restano salvati solo in questo browser.', 'Ohne Konto: Deine Daten werden nur in diesem Browser gespeichert.'],
+  accSignedIn: ['Sesión iniciada como {email}', 'Signed in as {email}', 'Connecté en tant que {email}', 'Conectado como {email}', 'Accesso eseguito come {email}', 'Angemeldet als {email}'],
+  accEmail: ['Correo electrónico', 'Email', 'E-mail', 'E-mail', 'E-mail', 'E-Mail'],
+  accPass: ['Contraseña (mín. 6 caracteres)', 'Password (min. 6 characters)', 'Mot de passe (6 caractères min.)', 'Senha (mín. 6 caracteres)', 'Password (min. 6 caratteri)', 'Passwort (mind. 6 Zeichen)'],
+  accLogin: ['Iniciar sesión', 'Sign in', 'Se connecter', 'Entrar', 'Accedi', 'Anmelden'],
+  accRegister: ['Crear cuenta', 'Create account', 'Créer un compte', 'Criar conta', 'Crea account', 'Konto erstellen'],
+  accReset: ['Olvidé mi contraseña', 'Forgot password', 'Mot de passe oublié', 'Esqueci a senha', 'Password dimenticata', 'Passwort vergessen'],
+  accOr: ['o', 'or', 'ou', 'ou', 'oppure', 'oder'],
+  accGoogle: ['Continuar con Google', 'Continue with Google', 'Continuer avec Google', 'Continuar com o Google', 'Continua con Google', 'Mit Google fortfahren'],
+  accGuest: ['Seguir sin cuenta', 'Continue without account', 'Continuer sans compte', 'Continuar sem conta', 'Continua senza account', 'Ohne Konto weitermachen'],
+  accLogout: ['Cerrar sesión', 'Sign out', 'Se déconnecter', 'Sair', 'Esci', 'Abmelden'],
+  accNeedCreds: ['Escribe correo y contraseña.', 'Enter your email and password.', 'Saisis ton e-mail et ton mot de passe.', 'Escreva o e-mail e a senha.', 'Inserisci e-mail e password.', 'Gib E-Mail und Passwort ein.'],
+  accNeedEmail: ['Escribe tu correo.', 'Enter your email.', 'Saisis ton e-mail.', 'Escreva seu e-mail.', 'Inserisci la tua e-mail.', 'Gib deine E-Mail ein.'],
+  accResetSent: ['Te enviamos un correo para restablecer la contraseña.', 'We sent you an email to reset your password.', 'Nous t’avons envoyé un e-mail pour réinitialiser ton mot de passe.', 'Enviamos um e-mail para redefinir sua senha.', 'Ti abbiamo inviato un’e-mail per reimpostare la password.', 'Wir haben dir eine E-Mail zum Zurücksetzen des Passworts geschickt.'],
+  accErr: ['No se pudo completar. Revisa los datos e inténtalo de nuevo.', 'Could not complete. Check the details and try again.', 'Échec. Vérifie les informations et réessaie.', 'Não foi possível concluir. Confira os dados e tente de novo.', 'Impossibile completare. Controlla i dati e riprova.', 'Das hat nicht geklappt. Prüfe die Angaben und versuche es erneut.'],
+  accErrUsed: ['Ese correo ya tiene una cuenta.', 'That email already has an account.', 'Cet e-mail a déjà un compte.', 'Este e-mail já tem uma conta.', 'Questa e-mail ha già un account.', 'Für diese E-Mail gibt es schon ein Konto.'],
+  accErrWeak: ['La contraseña debe tener al menos 6 caracteres.', 'Password must be at least 6 characters.', 'Le mot de passe doit contenir au moins 6 caractères.', 'A senha deve ter pelo menos 6 caracteres.', 'La password deve avere almeno 6 caratteri.', 'Das Passwort muss mindestens 6 Zeichen haben.'],
+  accErrEmail: ['El correo no es válido.', 'That email is not valid.', 'Cet e-mail n’est pas valide.', 'Este e-mail não é válido.', 'Questa e-mail non è valida.', 'Diese E-Mail ist ungültig.'],
+  accErrCred: ['Correo o contraseña incorrectos.', 'Incorrect email or password.', 'E-mail ou mot de passe incorrect.', 'E-mail ou senha incorretos.', 'E-mail o password non corrette.', 'E-Mail oder Passwort falsch.'],
+  accAdopted: ['Datos de la nube cargados en este navegador.', 'Cloud data loaded into this browser.', 'Données du cloud chargées dans ce navigateur.', 'Dados da nuvem carregados neste navegador.', 'Dati dal cloud caricati in questo browser.', 'Cloud-Daten in diesen Browser geladen.'],
+  syncSynced: ['Sincronizado', 'Synced', 'Synchronisé', 'Sincronizado', 'Sincronizzato', 'Synchronisiert'],
+  syncSaving: ['Guardando…', 'Saving…', 'Enregistrement…', 'Salvando…', 'Salvataggio…', 'Wird gespeichert…'],
+  syncOffline: ['Sin conexión: se guardará al volver', 'Offline: will save when back online', 'Hors ligne : enregistrement au retour', 'Sem conexão: será salvo ao voltar', 'Offline: salvataggio al ritorno della connessione', 'Offline: wird gespeichert, sobald du online bist'],
+  syncError: ['Error al sincronizar', 'Sync error', 'Erreur de synchronisation', 'Erro ao sincronizar', 'Errore di sincronizzazione', 'Synchronisierungsfehler'],
   close: ['Cerrar', 'Close', 'Fermer', 'Fechar', 'Chiudi', 'Schließen'],
   cancel: ['Cancelar', 'Cancel', 'Annuler', 'Cancelar', 'Annulla', 'Abbrechen'],
   del: ['Eliminar', 'Delete', 'Supprimer', 'Excluir', 'Elimina', 'Löschen'],
@@ -805,6 +895,50 @@ const STR = {
   tooBig: ['{f}: supera los 15 MB.', '{f}: larger than 15 MB.', '{f} : dépasse 15 Mo.', '{f}: passa de 15 MB.', '{f}: supera 15 MB.', '{f}: größer als 15 MB.'],
   badImg: ['{f}: no se pudo leer la imagen.', '{f}: the image could not be read.', '{f} : image illisible.', '{f}: não foi possível ler a imagem.', '{f}: impossibile leggere l’immagine.', '{f}: Bild nicht lesbar.'],
   galFull: ['La galería está llena. Elimina alguna foto para añadir más.', 'The gallery is full. Delete a photo to add more.', 'La galerie est pleine. Supprimez une photo pour en ajouter.', 'A galeria está cheia. Exclua uma foto para adicionar.', 'La galleria è piena. Elimina una foto per aggiungerne.', 'Die Galerie ist voll. Lösche ein Foto, um Platz zu schaffen.'],
+  upQueued: ['{f}: sin conexión. Se subirá a internet al volver.', '{f}: offline. It will upload when you are back online.', '{f} : hors ligne. Envoi dès le retour de la connexion.', '{f}: sem conexão. Será enviada quando houver conexão.', '{f}: offline. Verrà caricata appena torni online.', '{f}: offline. Wird hochgeladen, sobald du wieder online bist.'],
+  upPending: ['{n} pendientes de subir.', '{n} waiting to upload.', '{n} en attente d’envoi.', '{n} aguardando envio.', '{n} in attesa di caricamento.', '{n} warten auf Upload.'],
+  searchPh: ['Buscar por pie, año o nombre', 'Search by caption, year or name', 'Rechercher par légende, année ou nom', 'Buscar por legenda, ano ou nome', 'Cerca per didascalia, anno o nome', 'Suche nach Beschriftung, Jahr oder Name'],
+  galNoMatch: ['Ninguna foto coincide con la búsqueda.', 'No photo matches your search.', 'Aucune photo ne correspond à la recherche.', 'Nenhuma foto corresponde à busca.', 'Nessuna foto corrisponde alla ricerca.', 'Keine Foto passt zur Suche.'],
+  urlPh: ['Pega un enlace https de imagen', 'Paste an https image link', 'Colle un lien https vers une image', 'Cole um link https de imagem', 'Incolla un link https di un’immagine', 'Https-Bildlink einfügen'],
+  urlAdd: ['Añadir enlace', 'Add link', 'Ajouter le lien', 'Adicionar link', 'Aggiungi link', 'Link hinzufügen'],
+  urlBad: ['Escribe un enlace https válido a una imagen.', 'Enter a valid https link to an image.', 'Saisis un lien https valide vers une image.', 'Escreva um link https válido para uma imagem.', 'Inserisci un link https valido a un’immagine.', 'Gib einen gültigen https-Link zu einem Bild ein.'],
+  urlAdded: ['Foto añadida desde el enlace.', 'Photo added from the link.', 'Photo ajoutée depuis le lien.', 'Foto adicionada pelo link.', 'Foto aggiunta dal link.', 'Foto über den Link hinzugefügt.'],
+  urlFail: ['No se pudo cargar esa imagen.', 'That image could not be loaded.', 'Cette image n’a pas pu être chargée.', 'Não foi possível carregar essa imagem.', 'Impossibile caricare quell’immagine.', 'Dieses Bild konnte nicht geladen werden.'],
+  rotLabel: ['Girar antes de guardar', 'Rotate before saving', 'Pivoter avant l’enregistrement', 'Girar antes de salvar', 'Ruota prima di salvare', 'Vor dem Speichern drehen'],
+  geoLabel: ['Buscar otro lugar', 'Search another place', 'Chercher un autre lieu', 'Buscar outro lugar', 'Cerca un altro luogo', 'Anderen Ort suchen'],
+  geoPh: ['País, ciudad o localidad', 'Country, city or town', 'Pays, ville ou localité', 'País, cidade ou localidade', 'Paese, città o località', 'Land, Stadt oder Ort'],
+  geoSearching: ['Buscando…', 'Searching…', 'Recherche…', 'Buscando…', 'Ricerca…', 'Suche läuft…'],
+  geoNone: ['Sin resultados. Prueba con otro nombre.', 'No results. Try another name.', 'Aucun résultat. Essayez un autre nom.', 'Nenhum resultado. Tente outro nome.', 'Nessun risultato. Prova un altro nome.', 'Keine Treffer. Versuche einen anderen Namen.'],
+  geoOffline: ['Sin conexión: solo se muestran las ciudades de la lista básica.', 'Offline: only the basic list of cities is shown.', 'Hors ligne : seules les villes de la liste de base sont affichées.', 'Sem conexão: só as cidades da lista básica são mostradas.', 'Offline: mostro solo le città dell’elenco base.', 'Offline: nur die Städte der Grundliste werden angezeigt.'],
+  geoErr: ['No se pudo buscar. Inténtalo de nuevo.', 'Search failed. Try again.', 'La recherche a échoué. Réessayez.', 'Não foi possível buscar. Tente de novo.', 'Ricerca non riuscita. Riprova.', 'Suche fehlgeschlagen. Versuche es erneut.'],
+  geoUse: ['Usar como objetivo', 'Use as target', 'Utiliser comme cible', 'Usar como alvo', 'Usa come obiettivo', 'Als Ziel verwenden'],
+  geoApplied: ['Medianoche fijada en {place}.', 'Midnight set to {place}.', 'Minuit fixé à {place}.', 'Meia-noite definida em {place}.', 'Mezzanotte impostata su {place}.', 'Mitternacht auf {place} gesetzt.'],
+  countTitle: ['Cuentas guardadas', 'Saved countdowns', 'Comptes à rebours enregistrés', 'Contagens guardadas', 'Conti alla rovescia salvati', 'Gespeicherte Countdowns'],
+  countSave: ['Guardar esta cuenta', 'Save this countdown', 'Enregistrer ce compte', 'Salvar esta contagem', 'Salva questo conto', 'Diesen Countdown speichern'],
+  countSaveGeo: ['Guardar como cuenta', 'Save as countdown', 'Enregistrer comme compte', 'Salvar como contagem', 'Salva come conto', 'Als Countdown speichern'],
+  countAuto: ['Próximo Año Nuevo', 'Next New Year', 'Prochain Nouvel An', 'Próximo Ano Novo', 'Prossimo Capodanno', 'Nächstes Neujahr'],
+  countUse: ['Usar', 'Use', 'Utiliser', 'Usar', 'Usa', 'Verwenden'],
+  countActive: ['Activa', 'Active', 'Active', 'Ativa', 'Attiva', 'Aktiv'],
+  countDel: ['Quitar', 'Remove', 'Retirer', 'Remover', 'Rimuovi', 'Entfernen'],
+  countDelAsk: ['¿Quitar esta cuenta guardada?', 'Remove this saved countdown?', 'Retirer ce compte enregistré ?', 'Remover esta contagem salva?', 'Rimuovere questo conto salvato?', 'Diesen gespeicherten Countdown entfernen?'],
+  countSaved: ['Cuenta guardada.', 'Countdown saved.', 'Compte enregistré.', 'Contagem salva.', 'Conto salvato.', 'Countdown gespeichert.'],
+  countDup: ['Ya tienes esa cuenta guardada.', 'You already saved that countdown.', 'Ce compte est déjà enregistré.', 'Você já salvou essa contagem.', 'Hai già salvato questo conto.', 'Diesen Countdown hast du schon gespeichert.'],
+  countFull: ['Puedes guardar hasta 12 cuentas.', 'You can save up to 12 countdowns.', 'Vous pouvez enregistrer jusqu’à 12 comptes.', 'Você pode salvar até 12 contagens.', 'Puoi salvare fino a 12 conti.', 'Du kannst bis zu 12 Countdowns speichern.'],
+  worldAdd: ['Mostrar en el reloj mundial', 'Show on the world clock', 'Afficher sur l’horloge mondiale', 'Mostrar no relógio mundial', 'Mostra sull’orologio mondiale', 'In der Weltuhr anzeigen'],
+  worldDup: ['Ese lugar ya está en el reloj mundial.', 'That place is already on the world clock.', 'Ce lieu figure déjà sur l’horloge mondiale.', 'Esse lugar já está no relógio mundial.', 'Questo luogo è già sull’orologio mondiale.', 'Dieser Ort ist schon in der Weltuhr.'],
+  worldFull: ['Puedes añadir hasta 6 lugares al reloj mundial.', 'You can add up to 6 places to the world clock.', 'Vous pouvez ajouter jusqu’à 6 lieux à l’horloge mondiale.', 'Você pode adicionar até 6 lugares ao relógio mundial.', 'Puoi aggiungere fino a 6 luoghi all’orologio mondiale.', 'Du kannst bis zu 6 Orte zur Weltuhr hinzufügen.'],
+  worldAdded: ['Añadido al reloj mundial.', 'Added to the world clock.', 'Ajouté à l’horloge mondiale.', 'Adicionado ao relógio mundial.', 'Aggiunto all’orologio mondiale.', 'Zur Weltuhr hinzugefügt.'],
+  worldExtraTitle: ['Lugares extra en el reloj mundial', 'Extra places on the world clock', 'Lieux supplémentaires sur l’horloge mondiale', 'Lugares extras no relógio mundial', 'Luoghi extra sull’orologio mondiale', 'Zusätzliche Orte in der Weltuhr'],
+  ritTitle: ['Tradiciones', 'Traditions', 'Traditions', 'Tradições', 'Tradizioni', 'Traditionen'],
+  ritToast: ['Brindis al llegar a cero', 'Toast at zero', 'Toast à zéro', 'Brinde ao chegar a zero', 'Brindisi allo zero', 'Anstoßen bei null'],
+  ritWishes: ['Deseo en papel en el último minuto', 'Paper wish in the last minute', 'Vœu sur papier la dernière minute', 'Desejo em papel no último minuto', 'Desiderio su carta nell’ultimo minuto', 'Wunsch auf Papier in der letzten Minute'],
+  ritBells: ['Campanadas sintetizadas al llegar a cero', 'Synthesized bells at zero', 'Cloches synthétiques à zéro', 'Sinos sintetizados ao chegar a zero', 'Campane sintetizzate allo zero', 'Synthetische Glocken bei null'],
+  toastRit: ['¡Salud! Brindemos por el año nuevo 🥂', 'Cheers! To the new year 🥂', 'Santé ! À la nouvelle année 🥂', 'Saúde! Um brinde ao ano novo 🥂', 'Salute! Brindiamo al nuovo anno 🥂', 'Prost! Auf das neue Jahr 🥂'],
+  wishTitle: ['Escribe tu deseo antes de que acabe el año', 'Write your wish before the year ends', 'Écris ton vœu avant la fin de l’année', 'Escreva seu desejo antes que o ano acabe', 'Scrivi il tuo desiderio prima che finisca l’anno', 'Schreibe deinen Wunsch, bevor das Jahr endet'],
+  wishPh: ['Tu deseo para el año nuevo', 'Your wish for the new year', 'Ton vœu pour la nouvelle année', 'Seu desejo para o ano novo', 'Il tuo desiderio per il nuovo anno', 'Dein Wunsch für das neue Jahr'],
+  wishBtn: ['Quemar el deseo', 'Burn the wish', 'Brûler le vœu', 'Queimar o desejo', 'Brucia il desiderio', 'Wunsch verbrennen'],
+  wishEmpty: ['Escribe un deseo primero.', 'Write a wish first.', 'Écris d’abord un vœu.', 'Escreva um desejo primeiro.', 'Scrivi prima un desiderio.', 'Schreibe zuerst einen Wunsch.'],
+  wishBurned: ['Tu deseo fue quemado. Que se cumpla.', 'Your wish was burned. May it come true.', 'Ton vœu a été brûlé. Qu’il se réalise.', 'Seu desejo foi queimado. Que se realize.', 'Il tuo desiderio è bruciato. Che si avveri.', 'Dein Wunsch ist verbrannt. Möge er in Erfüllung gehen.'],
   upFail: ['{f}: no se pudo subir. Quedó guardada en este navegador.', '{f}: upload failed. It is saved in this browser.', '{f} : envoi échoué. La photo reste dans ce navigateur.', '{f}: falha no envio. Ficou salva neste navegador.', '{f}: caricamento fallito. È salvata in questo browser.', '{f}: Upload fehlgeschlagen. Lokal gespeichert.'],
   noStore: ['El navegador no deja guardar fotos; se perderán al cerrar la página.', 'This browser cannot store photos; they will be lost when you close the page.', 'Ce navigateur ne peut pas stocker les photos ; elles seront perdues à la fermeture.', 'O navegador não permite salvar fotos; serão perdidas ao fechar.', 'Il browser non consente di salvare le foto; andranno perse alla chiusura.', 'Dieser Browser kann keine Fotos speichern; sie gehen beim Schließen verloren.'],
   galEmpty: ['Añade la primera foto de este año.', 'Add the first photo of the year.', 'Ajoutez la première photo de l’année.', 'Adicione a primeira foto do ano.', 'Aggiungi la prima foto dell’anno.', 'Füge das erste Foto des Jahres hinzu.'],
@@ -962,6 +1096,7 @@ const STR = {
 const CONFIG = Object.freeze({
 
   uploadProxyUrl: '',
+  imgbbKey: 'e1d1b1520c4039ca3c10b99d95dde19b',
   tracks: [
     ['Casa Suave.mp3', 'Musica para relajarse'],
     ['Corporativa.mp3', 'Música corporativa'],
@@ -1019,6 +1154,7 @@ function h(tag, attrs = {}, ...kids) {
 }
 
 const ICONS = {
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   star: '<path d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.500-2-7.500-7.500-2 7.500-2z"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M19.100 4.900l-1.400 1.400M6.300 17.700l-1.400 1.400"/>',
   moon: '<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z"/>',
@@ -1066,8 +1202,11 @@ const defaults = () => ({
     fxIntensity: 50, fxOnClick: true, ritual12: true,
     capsule: '', capsuleSealed: false, capsuleOpenedAt: 0,
     cardFormat: 'portrait', cardBgPhoto: '',
+    rituals: { toast: false, wishes: false, bells: false },
   },
   resolutions: [],
+  countdowns: [],
+  worldExtra: [],
   meta: { dismissed: 0, legacyPhotos: false },
 });
 
@@ -1075,7 +1214,10 @@ function sanitize(raw) {
   const out = defaults();
   if (!raw || typeof raw !== 'object') return out;
   const src = raw.settings || {};
+  if (Array.isArray(raw.worldExtra)) out.worldExtra = raw.worldExtra.filter((z) => z && validZone(z.id) && typeof z.label === 'string' && !ZONE_IDS.includes(z.id)).slice(0, 6).map((z) => ({ id: z.id, label: z.label.slice(0, 80) }));
+  if (Array.isArray(raw.countdowns)) out.countdowns = raw.countdowns.filter((c) => c && typeof c.id === 'string' && typeof c.label === 'string' && (c.zone === 'local' || validZone(c.zone)) && (c.date === '' || Boolean(parseWall(c.date)))).slice(0, 12).map((c) => ({ id: c.id.slice(0, 40), label: c.label.slice(0, 80), date: c.date, zone: c.zone }));
   const o = out.settings;
+  if (src.rituals && typeof src.rituals === 'object') o.rituals = { toast: src.rituals.toast === true, wishes: src.rituals.wishes === true, bells: src.rituals.bells === true };
   const pick = (k, ok) => { if (ok(src[k])) o[k] = src[k]; };
   const oneOf = (list) => (v) => list.includes(v);
   pick('lang', oneOf(LANGS));
@@ -1087,7 +1229,8 @@ function sanitize(raw) {
   if (typeof src.name === 'string') o.name = src.name.slice(0, 40);
   if (typeof src.message === 'string') o.message = src.message.slice(0, 280);
   pick('date', (v) => v === '' || Boolean(parseWall(v)));
-  pick('zone', oneOf(['local', ...ZONE_IDS]));
+  pick('zone', (v) => v === 'local' || validZone(v));
+  pick('zoneName', (v) => typeof v === 'string' && v.length <= 120);
   ['corridoAtZero', 'corridoLoop', 'fxOnClick', 'ritual12', 'capsuleSealed'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
   ['corridoVolume', 'maxVolume', 'fxIntensity'].forEach((k) => pick(k, (v) => Number.isFinite(v) && v >= 0 && v <= 100));
   pick('capsuleOpenedAt', (v) => Number.isFinite(v) && v >= 0);
@@ -1131,7 +1274,7 @@ const Store = {
     if (!parsed) safe.set(`${CONFIG.storageKey}.corrupt`, raw); 
     this.data = sanitize(parsed);
   },
-  save() { if (!safe.set(CONFIG.storageKey, JSON.stringify(this.data))) toast(t('storageFail')); },
+  save() { const prev = safe.get(CONFIG.storageKey), json = JSON.stringify(this.data); if (!safe.set(CONFIG.storageKey, json)) toast(t('storageFail')); if (prev !== null && json !== prev) { safe.set('nye.localAt', String(Date.now())); this.onChange?.(); } },
 };
 
 const lang = () => Store.data.settings.lang;
@@ -1141,7 +1284,47 @@ function t(key, vars) {
   if (vars) s = s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
   return s;
 }
-const cityName = (id) => WORLD.find(([z]) => z === id)[1][li()];
+const cityName = (id) => { const w = WORLD.find(([z]) => z === id); return w ? w[1][li()] : (Store.data.worldExtra.find((z) => z.id === id)?.label || Store.data.settings.zoneName || id.replace(/^.*\//, '').replace(/_/g, ' ')); };
+function validZone(z) {
+  if (typeof z !== 'string' || z.length > 64) return false;
+  try { new Intl.DateTimeFormat('en', { timeZone: z }); return true; } catch { return false; }
+}
+const Geo = (() => {
+  const KEY = 'nye.geo.v1', TTL = 7 * 864e5, MAX = 60;
+  const prune = (cache) => {
+    const keys = Object.keys(cache);
+    if (keys.length <= MAX) return;
+    keys.sort((a, b) => cache[a].at - cache[b].at).slice(0, keys.length - MAX).forEach((k) => delete cache[k]);
+  };
+  const offline = (q) => {
+    const needle = q.toLowerCase();
+    return WORLD.filter(([z, names]) => z.toLowerCase().includes(needle) || names.some((n) => n.toLowerCase().includes(needle)))
+      .map(([z, names]) => ({ name: names[li()], country: '', admin: '', zone: z }));
+  };
+  async function search(query) {
+    const q = query.trim().slice(0, 80), key = `${lang()}|${q.toLowerCase()}`;
+    const cache = parseJSON(safe.get(KEY), {});
+    const hit = cache[key];
+    if (hit && Date.now() - hit.at < TTL) return { results: hit.results, source: 'cache' };
+    const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), 6000);
+    try {
+      const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=${lang()}&format=json`;
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error('http');
+      const json = await res.json();
+      const results = (json.results || [])
+        .filter((r) => validZone(r.timezone))
+        .map((r) => ({ name: String(r.name || q), country: String(r.country || ''), admin: String(r.admin1 || ''), zone: r.timezone }));
+      cache[key] = { at: Date.now(), results };
+      prune(cache);
+      safe.set(KEY, JSON.stringify(cache));
+      return { results, source: 'net' };
+    } catch {
+      return hit ? { results: hit.results, source: 'cache' } : { results: offline(q), source: 'offline' };
+    } finally { clearTimeout(timer); }
+  }
+  return { search };
+})();
 
 const partFmt = new Map();
 function zoneParts(ts, zone) {
@@ -1442,6 +1625,10 @@ const Sound = (() => {
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, { dur: 2.4, gain: 0.15, at: i * 0.18 }); tone(f * 2.76, { dur: 0.9, gain: 0.03, at: i * 0.18 }); });
   };
 
+  const clink = () => {
+    if (!Store.data.settings.sound) return;
+    tone(2093, { dur: 0.6, gain: 0.12 }); tone(2637, { dur: 0.9, gain: 0.08, at: 0.05 });
+  };
   function startSynth() {
     const c = context();
     if (!c || !sharedAnalyser) return null;
@@ -1606,7 +1793,7 @@ const Sound = (() => {
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, true));
 
   return {
-    click, bell, tick, grape, apply, paint, preview, context, togglePause, trackLabel,
+    click, bell, clink, tick, grape, apply, paint, preview, context, togglePause, trackLabel,
     setBoost: (v) => { if (boost !== v) { boost = v; apply(); } },
     playCorrido: () => playCorrido(false), stopCorrido, testCorrido,
   };
@@ -1793,6 +1980,37 @@ const Countdown = (() => {
   return { retarget, rehearse, cancelSim, dismiss, kick, paintHeadings, year, subscribe: (fn) => subscribers.push(fn), target: () => target, simulating: () => sim !== null };
 })();
 
+const Rituals = (() => {
+  const fired = new Set();
+  let prev = null, year = 0;
+  const burn = (text) => {
+    document.body.append(h('div', { class: 'burn', role: 'status', text }));
+    setTimeout(() => document.querySelector('.burn')?.remove(), 2800);
+  };
+  Countdown.subscribe((f) => {
+    const r = Store.data.settings.rituals;
+    year = f.year;
+    if (prev !== null && prev > 0 && f.left <= 0 && !fired.has(`zero${f.year}`)) {
+      fired.add(`zero${f.year}`);
+      if (r.toast) { Sound.clink(); toast(t('toastRit')); }
+      if (r.bells) Sound.bell();
+    }
+    prev = f.left;
+    $('#wishBox').hidden = !(r.wishes && f.left > 0 && f.secs <= 60 && !fired.has(`wish${f.year}`));
+  });
+  $('#wishBtn').addEventListener('click', () => {
+    const input = $('#wishInput');
+    const text = input.value.trim().slice(0, 120);
+    if (!text) { toast(t('wishEmpty')); return; }
+    fired.add(`wish${year}`);
+    input.value = '';
+    $('#wishBox').hidden = true;
+    burn(text);
+    toast(t('wishBurned'));
+  });
+  $('#wishInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#wishBtn').click(); } });
+  return {};
+})();
 const Media = (() => {
   const video = $('#video');
   video.addEventListener('error', () => { video.hidden = true; $('#videoFallback').hidden = false; });
@@ -1846,18 +2064,26 @@ function initBoard() {
       $$('i', el).forEach((g, i) => g.classList.toggle('on', lit && i < 13 - f.secs));
     }
   });
-  const rows = ZONE_IDS.map((id) => {
-    const row = h('li', { class: 'city' }, h('span', { class: 'city-name' }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
-    $('#cities').append(row);
-    return [id, row];
-  });
+  let rows = [], rowsKey = '';
   const midnights = new Map();
   const clocks = new Map();
+  const buildRows = (zones) => {
+    rowsKey = zones.join(',');
+    $('#cities').replaceChildren();
+    rows = zones.map((id) => {
+      const row = h('li', { class: 'city' }, h('span', { class: 'city-name' }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
+      $('#cities').append(row);
+      return [id, row];
+    });
+  };
   Countdown.subscribe(({ now }) => {
+    const zones = worldZones();
+    if (rowsKey !== zones.join(',')) buildRows(zones);
     const u = new Date(now);
     const y = u.getUTCMonth() === 0 && u.getUTCDate() === 1 ? u.getUTCFullYear() : u.getUTCFullYear() + 1;
-    if (!midnights.has(y)) midnights.set(y, ZONE_IDS.map((z) => wallToEpoch({ y, mo: 1, d: 1 }, z)));
-    const left = midnights.get(y).map((ts) => ts - now);
+    const mkey = `${y}|${rowsKey}`;
+    if (!midnights.has(mkey)) midnights.set(mkey, zones.map((z) => wallToEpoch({ y, mo: 1, d: 1 }, z)));
+    const left = midnights.get(mkey).map((ts) => ts - now);
     const soonest = Math.min(...left.filter((x) => x > 0));
     rows.forEach(([id, row], i) => {
       const key = `${lang()}${id}`;
@@ -2001,15 +2227,15 @@ const Gallery = (() => {
     }
     if (ok) { Store.data.meta.legacyPhotos = true; Store.save(); }
   }
-  async function shrink(file) {
+  async function shrink(file, rot = 0) {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    if (file.type === 'image/gif') { bmp.close(); return file; }
+    if (file.type === 'image/gif' && !rot) { bmp.close(); return file; }
     const k = Math.min(1, CONFIG.photos.maxSide / Math.max(bmp.width, bmp.height));
-    const canvas = h('canvas', { width: Math.max(1, Math.round(bmp.width * k)), height: Math.max(1, Math.round(bmp.height * k)) });
+    const q = ((rot % 360) + 360) % 360, swap = q === 90 || q === 270, tw = Math.max(1, Math.round(bmp.width * k)), th = Math.max(1, Math.round(bmp.height * k)); const canvas = h('canvas', { width: swap ? th : tw, height: swap ? tw : th });
     const x = canvas.getContext('2d');
     x.fillStyle = '#fff';
     x.fillRect(0, 0, canvas.width, canvas.height);
-    x.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    x.translate(canvas.width / 2, canvas.height / 2); x.rotate((q * Math.PI) / 180); x.drawImage(bmp, -tw / 2, -th / 2, tw, th);
     bmp.close();
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', CONFIG.photos.quality));
     if (!blob) throw new Error('encode');
@@ -2017,11 +2243,11 @@ const Gallery = (() => {
   }
   async function upload(blob) {
     const body = new FormData();
-    body.append('image', blob, 'foto.jpg');
+    if (typeof blob === 'string') body.append('image', blob); else body.append('image', blob, 'foto.jpg');
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 30000);
     try {
-      const res = await fetch(CONFIG.uploadProxyUrl, { method: 'POST', body, signal: abort.signal });
+      const res = await fetch(uploadEndpoint(), { method: 'POST', body, signal: abort.signal });
       const json = await res.json();
       if (!res.ok || !json?.success || !/^https:\/\//.test(json.data?.url)) throw new Error('upload');
       return json.data.url;
@@ -2042,10 +2268,10 @@ const Gallery = (() => {
       if (file.size > CONFIG.photos.maxBytes) { errors.add(t('tooBig', { f: file.name })); continue; }
       if (photos.length >= CONFIG.photos.maxCount) { errors.add(t('galFull')); break; }
       try {
-        const view = await shrink(file);
+        const view = await shrink(file, Number($('#phRotate').value) || 0);
         const rec = { id: uid(), created: Date.now() + i, caption, year, name: file.name.slice(0, 120), view, original: file, remote: null };
-        if (CONFIG.uploadProxyUrl) {
-          try { rec.remote = await upload(view); } catch { errors.add(t('upFail', { f: file.name })); }
+        if (uploadEndpoint()) {
+          try { rec.remote = await upload(view); cloudSave(rec); } catch { rec.pending = true; errors.add(t('upQueued', { f: file.name })); }
         }
         if (!(await PhotoDB.put(rec))) errors.add(t('noStore'));
         photos.push(rec);
@@ -2058,18 +2284,18 @@ const Gallery = (() => {
     busy = false;
   }
   function render() {
-    $('#galleryGrid').replaceChildren(...photos.map((p, i) => {
+    const q = ($('#galSearch')?.value || '').trim().toLowerCase(); const shown = q ? photos.filter((p) => [p.caption, p.year, p.name].some((v) => String(v || '').toLowerCase().includes(q))) : photos; $('#galleryGrid').replaceChildren(...shown.map((p) => { const i = photos.indexOf(p);
       const name = t('openPhoto', { n: i + 1 }) + (label(p) ? `: ${label(p)}` : '');
       const img = h('img', { src: p.view ? source(p) : (p.thumb || p.remote), alt: '', loading: 'lazy' });
       const fig = h('figure', { class: 'photo' },
-        h('button', { type: 'button', class: 'photo-open', 'aria-label': name, onclick: () => show(i, true) }, img),
+        h('button', { type: 'button', class: 'photo-open', 'data-i': i, 'aria-label': name, onclick: () => show(i, true) }, img),
         label(p) && h('figcaption', { text: label(p) }),
         iconBtn('trash', t('delPhoto'), () => remove(p.id), { cls: 'photo-del' }));
       img.addEventListener('error', () => fig.classList.add('broken'));
       return fig;
     }));
-    $('#galEmpty').hidden = photos.length > 0;
-    $('#galNote').textContent = t(CONFIG.uploadProxyUrl ? 'galCloud' : 'galLocal');
+    $('#galEmpty').hidden = shown.length > 0; $('#galEmpty').textContent = photos.length ? t('galNoMatch') : t('galEmpty');
+    const pend = photos.filter((p) => p.pending).length; $('#galNote').textContent = t(uploadEndpoint() ? 'galCloud' : 'galLocal') + (pend ? ' ' + t('upPending', { n: pend }) : '');
   }
   function show(i, open = false) {
     if (!photos.length) return;
@@ -2089,7 +2315,7 @@ const Gallery = (() => {
     if (!p) return;
     p.caption = $('#lbCaption').value.trim().slice(0, 80);
     p.year = $('#lbYear').value.trim().slice(0, 4);
-    await PhotoDB.put(p);
+    await PhotoDB.put(p); cloudSave(p);
     render();
   }
   async function downloadOriginal() {
@@ -2104,11 +2330,78 @@ const Gallery = (() => {
   async function remove(id) {
     const p = photos.find((x) => x.id === id);
     if (!p || !(await ask(`${t('delPhotoAsk')}${p.remote ? ` ${t('delRemoteNote')}` : ''}`))) return;
-    await PhotoDB.remove(id);
+    await PhotoDB.remove(id); window.NYE_CLOUD?.deletePhoto(id);
     if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); }
     photos = photos.filter((x) => x.id !== id);
     render();
     $('#dropZone').focus();
+  }
+  // imgBB: subida directa con la clave de CONFIG. Sin conexión, la foto queda pendiente y se reintenta.
+  const uploadEndpoint = () => CONFIG.uploadProxyUrl || (CONFIG.imgbbKey ? `https://api.imgbb.com/1/upload?key=${CONFIG.imgbbKey}` : '');
+  const cloudSave = (p) => { if (p.remote) window.NYE_CLOUD?.savePhoto(p); };
+  let flushing = false, loadedResolve;
+  const loaded = new Promise((r) => { loadedResolve = r; });
+  async function flushPending() {
+    if (flushing || !uploadEndpoint() || !navigator.onLine) return;
+    const todo = photos.filter((p) => p.pending && p.view);
+    if (!todo.length) return;
+    flushing = true;
+    for (const p of todo) {
+      try {
+        p.remote = await upload(p.view);
+        p.pending = false;
+        await PhotoDB.put(p);
+        cloudSave(p);
+      } catch { break; }
+    }
+    flushing = false;
+    render();
+  }
+  async function restoreCloud() {
+    const list = await window.NYE_CLOUD?.listPhotos();
+    if (!list) return;
+    for (const c of list) {
+      if (!/^https:\/\//.test(c.url || '') || photos.some((x) => x.id === c.id) || photos.length >= CONFIG.photos.maxCount) continue;
+      const rec = { id: c.id, created: Number(c.created) || Date.now(), caption: String(c.caption || ''), year: String(c.year || ''), name: String(c.name || 'foto.jpg'), view: null, original: null, remote: c.url, thumb: /^https:\/\//.test(c.thumb || '') ? c.thumb : c.url, pending: false };
+      await PhotoDB.put(rec);
+      photos.push(rec);
+    }
+    photos.sort((a, b) => a.created - b.created);
+    render();
+  }
+  addEventListener('online', () => flushPending());
+  setInterval(() => { if (photos.some((p) => p.pending)) flushPending(); }, 60000);
+  addEventListener('nye-auth', async (e) => {
+    if (!e.detail) return;
+    await loaded;
+    await restoreCloud();
+    photos.filter((p) => p.remote).forEach(cloudSave);
+  });
+
+  // Pegar el enlace https de una imagen: se valida cargándola, se vuelve a alojar en imgBB si hay conexión.
+  async function addUrl() {
+    const url = $('#photoUrl').value.trim();
+    const status = $('#upStatus');
+    if (busy) return;
+    if (!/^https:\/\/\S+$/i.test(url) || photos.length >= CONFIG.photos.maxCount) { status.textContent = t('urlBad'); return; }
+    busy = true;
+    status.textContent = t('processing', { n: 1, t: 1 });
+    try {
+      await new Promise((resolve, reject) => { const im = new Image(); im.onload = resolve; im.onerror = reject; im.src = url; });
+      let remote = url;
+      if (uploadEndpoint()) { try { remote = await upload(url); } catch { /* queda el enlace original */ } }
+      const rec = { id: uid(), created: Date.now(), caption: $('#phCaption').value.trim().slice(0, 80), year: $('#phYear').value.trim().slice(0, 4), name: (url.split('/').pop().split('?')[0] || 'foto.jpg').slice(0, 120), view: null, original: null, remote, thumb: remote, pending: false };
+      await PhotoDB.put(rec);
+      photos.push(rec);
+      cloudSave(rec);
+      $('#photoUrl').value = '';
+      $('#phCaption').value = '';
+      status.textContent = t('urlAdded');
+      render();
+    } catch {
+      status.textContent = t('urlFail');
+    }
+    busy = false;
   }
   async function init() {
     const zone = $('#dropZone'), input = $('#photoInput');
@@ -2118,6 +2411,9 @@ const Gallery = (() => {
     ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.classList.remove('over')));
     zone.addEventListener('drop', (e) => { e.preventDefault(); add(e.dataTransfer.files); });
     input.addEventListener('change', async () => { await add(input.files); input.value = ''; });
+    $('#galSearch').addEventListener('input', render);
+    $('#photoUrlBtn').addEventListener('click', addUrl);
+    $('#photoUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addUrl(); } });
 
     $('#lbPrev').addEventListener('click', () => show(current - 1));
     $('#lbNext').addEventListener('click', () => show(current + 1));
@@ -2129,7 +2425,7 @@ const Gallery = (() => {
       if (e.key === 'ArrowLeft') show(current - 1);
       if (e.key === 'ArrowRight') show(current + 1);
     });
-    box.addEventListener('close', () => $$('.photo-open')[current]?.focus({ preventScroll: true }));
+    box.addEventListener('close', () => $(`.photo-open[data-i="${current}"]`)?.focus({ preventScroll: true }));
     let from = null;
     stage.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; stage.setPointerCapture?.(e.pointerId); });
     stage.addEventListener('pointercancel', () => { from = null; });
@@ -2140,7 +2436,7 @@ const Gallery = (() => {
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
     });
 
-    photos = (await PhotoDB.all()).sort((a, b) => a.created - b.created);
+    photos = (await PhotoDB.all()).sort((a, b) => a.created - b.created); loadedResolve(); flushPending();
     await importLegacy();
     render();
   }
@@ -2396,11 +2692,77 @@ function renderChoices() {
   }));
   const zone = $('#inZone');
   const current = zone.value || cfg().zone;
-  zone.replaceChildren(...['local', ...ZONE_IDS].map((z) => h('option', { value: z, text: z === 'local' ? t('zoneLocal') : cityName(z) })));
+  const extraZone = Store.data.settings.zone; zone.replaceChildren(...['local', ...ZONE_IDS, ...(extraZone !== 'local' && !ZONE_IDS.includes(extraZone) ? [extraZone] : [])].map((z) => h('option', { value: z, text: z === 'local' ? t('zoneLocal') : cityName(z) })));
   zone.value = current;
   $$('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === s.lang)));
+  renderCountdowns();
+  renderWorldList();
+  $$('[data-ritual]').forEach((b) => b.setAttribute('aria-checked', String(Store.data.settings.rituals[b.dataset.ritual])));
 }
 
+const placeLabel = (r) => [r.name, r.admin && r.admin !== r.name ? r.admin : '', r.country].filter(Boolean).join(', ');
+function setTarget({ date, zone, label }) {
+  Object.assign(Store.data.settings, { date, zone, zoneName: label });
+  Store.data.meta.dismissed = 0;
+  Store.save();
+  override = {};
+  try { history.replaceState(null, '', location.pathname); } catch { /* file:// */ }
+  Countdown.retarget();
+  paintPersonal();
+  renderChoices();
+  fillCustomForm();
+}
+function applyGeoZone(r) {
+  const label = placeLabel(r);
+  setTarget({ date: '', zone: r.zone, label });
+  toast(t('geoApplied', { place: label }));
+}
+function saveCountdown(entry) {
+  const list = Store.data.countdowns;
+  if (list.length >= 12) { toast(t('countFull')); return; }
+  if (list.some((c) => c.zone === entry.zone && c.date === entry.date)) { toast(t('countDup')); return; }
+  list.push({ id: uid(), label: entry.label.slice(0, 80), date: entry.date, zone: entry.zone });
+  Store.save();
+  renderCountdowns();
+  toast(t('countSaved'));
+}
+async function removeCountdown(id) {
+  if (!(await ask(t('countDelAsk'), 'countDel'))) return;
+  Store.data.countdowns = Store.data.countdowns.filter((c) => c.id !== id);
+  Store.save();
+  renderCountdowns();
+}
+function renderCountdowns() {
+  const s = Store.data.settings;
+  $('#countList').replaceChildren(...Store.data.countdowns.map((c) => {
+    const current = c.zone === s.zone && c.date === s.date;
+    return h('li', { class: 'geo-item' },
+      h('span', { text: c.label }),
+      h('small', { text: `${c.zone === 'local' ? t('zoneLocal') : cityName(c.zone)} · ${c.date ? c.date.replace('T', ' ') : t('countAuto')}` }),
+      h('button', { type: 'button', class: 'btn', text: current ? t('countActive') : t('countUse'), disabled: current, onclick: () => setTarget({ date: c.date, zone: c.zone, label: c.label }) }),
+      h('button', { type: 'button', class: 'btn', text: t('countDel'), onclick: () => removeCountdown(c.id) }));
+  }));
+}
+const worldZones = () => [...ZONE_IDS, ...Store.data.worldExtra.map((z) => z.id).filter((id) => !ZONE_IDS.includes(id))];
+function addWorldZone(z) {
+  if (worldZones().includes(z.id)) { toast(t('worldDup')); return; }
+  if (Store.data.worldExtra.length >= 6) { toast(t('worldFull')); return; }
+  Store.data.worldExtra.push({ id: z.id, label: z.label.slice(0, 80) });
+  Store.save();
+  renderWorldList();
+  toast(t('worldAdded'));
+}
+function removeWorldZone(id) {
+  Store.data.worldExtra = Store.data.worldExtra.filter((z) => z.id !== id);
+  Store.save();
+  renderWorldList();
+}
+function renderWorldList() {
+  $('#worldList').replaceChildren(...Store.data.worldExtra.map((z) => h('li', { class: 'geo-item' },
+    h('span', { text: z.label }),
+    h('small', { text: `${z.id} · ${fmtOffset(zoneOffset(Date.now(), z.id))}` }),
+    h('button', { type: 'button', class: 'btn', text: t('countDel'), onclick: () => removeWorldZone(z.id) }))));
+}
 function fillCustomForm() {
   const s = cfg();
   $('#inName').value = s.name;
@@ -2603,6 +2965,7 @@ function initControls() {
   on('#shareBtn', 'click', share);
   on('#settingsBtn', 'click', () => { fillCustomForm(); openDialog($('#settings')); });
   $$('[data-setting]').forEach((b) => b.addEventListener('click', () => toggleSetting(b.dataset.setting)));
+  $$('[data-ritual]').forEach((b) => b.addEventListener('click', () => { const r = Store.data.settings.rituals; r[b.dataset.ritual] = !r[b.dataset.ritual]; Store.save(); renderChoices(); }));
   on('#volume', 'input', (e) => {
     Store.data.settings.volume = Number(e.target.value);
     Store.save();
@@ -2641,6 +3004,33 @@ function initControls() {
     fillCustomForm();
     toast(t('saved'));
   });
+  let geoTimer = 0, geoSeq = 0;
+  const geoRow = (r) => {
+    const label = [r.name, r.admin && r.admin !== r.name ? r.admin : '', r.country].filter(Boolean).join(', ');
+    return h('li', { class: 'geo-item' },
+      h('span', { text: label }),
+      h('small', { text: `${r.zone} · ${fmtOffset(zoneOffset(Date.now(), r.zone))}` }),
+      h('button', { type: 'button', class: 'btn', text: t('geoUse'), onclick: () => applyGeoZone(r) }),
+      h('button', { type: 'button', class: 'btn', text: t('countSaveGeo'), onclick: () => saveCountdown({ label, date: '', zone: r.zone }) }),
+      h('button', { type: 'button', class: 'btn', text: t('worldAdd'), onclick: () => addWorldZone({ id: r.zone, label }) }));
+  };
+  const geoRun = async () => {
+    const q = $('#geoQuery').value.trim();
+    const seq = ++geoSeq;
+    const list = $('#geoResults'), msg = $('#geoMsg');
+    if (q.length < 2) { list.replaceChildren(); msg.textContent = ''; return; }
+    msg.textContent = t('geoSearching');
+    try {
+      const { results, source } = await Geo.search(q);
+      if (seq !== geoSeq) return;
+      list.replaceChildren(...results.map(geoRow));
+      msg.textContent = !results.length ? t('geoNone') : source === 'offline' ? t('geoOffline') : '';
+    } catch {
+      if (seq === geoSeq) msg.textContent = t('geoErr');
+    }
+  };
+  on('#saveCountBtn', 'click', () => { const s = cfg(); saveCountdown({ label: s.zone === 'local' ? t('zoneLocal') : cityName(s.zone), date: s.date, zone: s.zone }); });
+  on('#geoQuery', 'input', () => { clearTimeout(geoTimer); geoTimer = setTimeout(geoRun, 350); });
   on('#notifBtn', 'click', async () => {
     if (!('Notification' in window)) { toast(t('notifNo')); return; }
     const permission = await Notification.requestPermission();
@@ -2764,5 +3154,186 @@ function boot() {
 boot();
 })();
   </script>
+<dialog class="drawer" id="account" aria-labelledby="accountTitle">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="box-head"><h2 id="accountTitle" data-t="account">Cuenta</h2><button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button></div>
+    </div>
+    <p id="accStatus"></p>
+    <p id="syncStatus" role="status" aria-live="polite" hidden></p>
+    <div id="accForm" class="stack">
+      <label class="stack"><span data-t="accEmail"></span><input type="email" id="authEmail" autocomplete="email"></label>
+      <label class="stack"><span data-t="accPass"></span><input type="password" id="authPass" autocomplete="current-password"></label>
+      <div class="row">
+        <button type="button" class="btn" id="btnLogin" data-t="accLogin"></button>
+        <button type="button" class="btn" id="btnRegister" data-t="accRegister"></button>
+      </div>
+      <button type="button" class="btn block" id="btnReset" data-t="accReset"></button>
+      <p data-t="accOr"></p>
+      <button type="button" class="btn block" id="btnGoogle" data-t="accGoogle"></button>
+      <button type="button" class="btn block" id="btnGuest" data-t="accGuest" data-close></button>
+    </div>
+    <button type="button" class="btn block" id="btnLogout" data-t="accLogout" hidden></button>
+    <p id="authMsg" role="alert"></p>
+  </div>
+</dialog>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAnalytics, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+// Fase 2: cuenta y sincronización. Local sigue siendo la copia inmediata; la nube se reconcilia por marca de tiempo.
+const firebaseConfig = { apiKey: 'AIzaSyDkPwOvkOKCX_Vx-_4ZG7F-sxZf1BHujZM', authDomain: 'new-year-dml.firebaseapp.com', projectId: 'new-year-dml', storageBucket: 'new-year-dml.firebasestorage.app', messagingSenderId: '1090925819870', appId: '1:1090925819870:web:d6d720fda2c9bde0c14f4f', measurementId: 'G-5XK5W7KW0Q' };
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
+
+const STAMP = 'nye.localAt';  // hora del último cambio local (ms)
+const OWNER = 'nye.cloudUid'; // cuenta a la que pertenecen los datos de este navegador
+const stateRef = (uid) => doc(db, 'users', uid, 'data', 'state');
+let user = null;
+
+const msg = (text = '') => { $('#authMsg').textContent = text; };
+const fields = () => ({ email: $('#authEmail').value.trim(), pass: $('#authPass').value });
+
+function errorText(e) {
+  const c = e?.code || '';
+  if (c.includes('email-already-in-use')) return t('accErrUsed');
+  if (c.includes('weak-password')) return t('accErrWeak');
+  if (c.includes('invalid-email')) return t('accErrEmail');
+  if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return t('accErrCred');
+  if (c.includes('network-request-failed')) return t('syncOffline');
+  return t('accErr');
+}
+
+async function run(action) {
+  msg();
+  try { await action(); } catch (e) {
+    if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) msg(errorText(e));
+  }
+}
+
+function renderAccount() {
+  const signed = Boolean(user);
+  $('#accStatus').textContent = signed ? t('accSignedIn', { email: user.email || user.uid }) : t('accLocal');
+  $('#accForm').hidden = signed;
+  $('#btnLogout').hidden = !signed;
+  const sync = $('#syncStatus');
+  sync.hidden = !signed;
+  sync.textContent = t({ saving: 'syncSaving', offline: 'syncOffline', error: 'syncError' }[Cloud.state] || 'syncSynced');
+}
+
+const Cloud = {
+  state: 'local',
+  timer: 0,
+  set(state) { this.state = state; renderAccount(); },
+  changed() { if (!user) return; clearTimeout(this.timer); this.timer = setTimeout(() => this.push(), 1200); },
+  async push() {
+    if (!user) return;
+    if (!navigator.onLine) return this.set('offline');
+    this.set('saving');
+    try {
+      const at = Number(safe.get(STAMP)) || Date.now();
+      safe.set(STAMP, String(at));
+      await setDoc(stateRef(user.uid), { json: JSON.stringify(Store.data), updatedAt: at });
+      this.set('synced');
+    } catch {
+      this.set(navigator.onLine ? 'error' : 'offline');
+    }
+  },
+};
+
+function adopt(json, at = 0) {
+  if (json) { safe.set(CONFIG.storageKey, json); safe.set(STAMP, String(at)); }
+  else { safe.del(CONFIG.storageKey); safe.del(STAMP); }
+  toast(t('accAdopted'));
+  setTimeout(() => location.reload(), 800);
+}
+
+async function reconcile(u) {
+  Cloud.set('saving');
+  try {
+    const snap = await getDoc(stateRef(u.uid));
+    const localAt = Number(safe.get(STAMP)) || 0;
+    const owner = safe.get(OWNER);
+    const foreign = owner !== null && owner !== u.uid; // datos de otra cuenta en este navegador
+    safe.set(OWNER, u.uid);
+    if (snap.exists()) {
+      const cloud = snap.data();
+      if (typeof cloud.json === 'string' && (foreign || cloud.updatedAt > localAt)) return adopt(cloud.json, cloud.updatedAt);
+      if (localAt > cloud.updatedAt) return Cloud.push();
+      return Cloud.set('synced');
+    }
+    if (foreign) return adopt(null);
+    return Cloud.push();
+  } catch {
+    Cloud.set(navigator.onLine ? 'error' : 'offline');
+  }
+}
+
+$('#btnLogin').onclick = () => run(async () => {
+  const { email, pass } = fields();
+  if (!email || !pass) return msg(t('accNeedCreds'));
+  await signInWithEmailAndPassword(auth, email, pass);
+  $('#authPass').value = '';
+});
+$('#btnRegister').onclick = () => run(async () => {
+  const { email, pass } = fields();
+  if (!email || !pass) return msg(t('accNeedCreds'));
+  await createUserWithEmailAndPassword(auth, email, pass);
+  $('#authPass').value = '';
+});
+$('#btnReset').onclick = () => run(async () => {
+  const { email } = fields();
+  if (!email) return msg(t('accNeedEmail'));
+  await sendPasswordResetEmail(auth, email);
+  msg(t('accResetSent'));
+});
+$('#btnGoogle').onclick = () => run(async () => {
+  const provider = new GoogleAuthProvider();
+  try { await signInWithPopup(auth, provider); } catch (e) {
+    if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) return signInWithRedirect(auth, provider);
+    throw e;
+  }
+});
+$('#btnLogout').onclick = () => run(() => signOut(auth));
+$('#accountBtn').addEventListener('click', () => openDialog($('#account')));
+$$('[data-lang]').forEach((b) => b.addEventListener('click', () => setTimeout(renderAccount, 0)));
+
+// Puente para la galería: fotos en users/{uid}/photos/{id}.
+window.NYE_CLOUD = {
+  savePhoto(p) {
+    if (!user || !p.remote) return;
+    setDoc(doc(db, 'users', user.uid, 'photos', p.id), { url: p.remote, thumb: p.thumb || p.remote, caption: p.caption || '', year: p.year || '', name: p.name || '', created: p.created || 0 }).catch(() => {});
+  },
+  deletePhoto(id) { if (user) deleteDoc(doc(db, 'users', user.uid, 'photos', id)).catch(() => {}); },
+  async listPhotos() {
+    if (!user) return null;
+    try {
+      const snap = await getDocs(collection(db, 'users', user.uid, 'photos'));
+      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch { return null; }
+  },
+};
+
+// Arranque: el boot clásico ya cargó Store; este módulo corre después del DOM.
+initDialog($('#account'));
+document.querySelectorAll('#account [data-icon], #accountBtn [data-icon]').forEach((el) => el.replaceChildren(icon(el.dataset.icon)));
+renderAll();
+Store.onChange = () => Cloud.changed();
+addEventListener('online', () => { if (user && Cloud.state === 'offline') Cloud.push(); });
+getRedirectResult(auth).catch((e) => msg(errorText(e)));
+onAuthStateChanged(auth, async (u) => {
+  user = u; window.dispatchEvent(new CustomEvent('nye-auth', { detail: u ? u.uid : null }));
+  renderAccount();
+  if (u) await reconcile(u); else Cloud.set('local');
+});
+</script>
+<script>
+(() => { const hide = () => { const l = document.getElementById('loader'); if (!l || l.classList.contains('done')) return; l.classList.add('done'); setTimeout(() => l.remove(), 800); }; if (document.readyState === 'complete') hide(); else addEventListener('load', hide); setTimeout(hide, 4000); })();
+</script>
 </body>
 </html>
