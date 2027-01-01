@@ -389,6 +389,11 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
 .wish[hidden],.burn[hidden]{display:none !important}
 .burn{position:fixed;left:50%;bottom:7rem;transform:translateX(-50%);z-index:61;max-width:90vw;text-align:center;font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:#f4ecd8;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 @media (prefers-reduced-motion:no-preference){.burn{animation:nyeBurn 2.6s ease-in forwards}@keyframes nyeBurn{0%{opacity:1;transform:translate(-50%,0)}70%{opacity:.7;filter:blur(1px)}100%{opacity:0;transform:translate(-50%,-120px) scale(.9);filter:blur(4px)}}}
+.ring .tenths{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(1.5rem,4.4vw,2.9rem);font-variant-numeric:tabular-nums}
+.ring .tenths[hidden]{display:none}
+.ring.tenths-on .digits{visibility:hidden}
+.celebrate{flex-wrap:wrap;justify-content:center}
+#ssImg{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 </style>
 </head>
 <body>
@@ -429,7 +434,7 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
         <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-d" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-d"></b></div><span data-t="days">días</span></div>
         <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-h" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-h"></b></div><span data-t="hours">horas</span></div>
         <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-m" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-m"></b></div><span data-t="mins">minutos</span></div>
-        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-s" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-s"></b></div><span data-t="secs">segundos</span></div>
+        <div class="unit sheen" aria-hidden="true"><div class="ring"><svg viewBox="0 0 120 120"><circle class="track" cx="60" cy="60" r="55"/><circle class="progress" id="ring-s" cx="60" cy="60" r="55"/></svg><b class="digits" id="val-s"></b><span class="tenths" id="tenths" aria-hidden="true" hidden></span></div><span data-t="secs">segundos</span></div>
       </div>
       <div class="year">
         <p id="yearPct"></p>
@@ -460,6 +465,10 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
       <div class="capsule-reveal" id="capsuleReveal" hidden>
         <h3 data-t="capsuleRevealTitle"></h3>
         <p id="capsuleRevealText"></p>
+      </div>
+      <div class="row celebrate">
+        <button type="button" class="btn" id="celebShareBtn" data-t="celebShare"></button>
+        <button type="button" class="btn" id="celebCopyBtn" data-t="celebCopy"></button>
       </div>
       <button type="button" class="btn primary" id="nextYearBtn"></button>
     </section>
@@ -512,6 +521,7 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
         <button type="button" class="drop" id="dropZone"><span data-icon="upload"></span><span data-t="drop">Arrastra fotos aquí o haz clic para elegirlas</span><small data-t="dropHint"></small></button>
         <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
         <p class="up-status" id="upStatus" role="status"></p>
+        <button type="button" class="btn" id="slideBtn" data-t="ssOpen"></button>
         <div class="gallery" id="galleryGrid"></div>
         <p class="empty" id="galEmpty" data-t="galEmpty"></p>
       </div>
@@ -537,6 +547,28 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
     <input class="field" id="wishInput" maxlength="120" autocomplete="off" data-t-ph="wishPh">
     <button type="button" class="btn primary" id="wishBtn" data-t="wishBtn"></button>
   </div>
+  <dialog class="lightbox" id="slideshow" aria-labelledby="ssTitle">
+    <div class="lb">
+      <h2 class="sr-only" id="ssTitle" data-t="ssTitle"></h2>
+      <div class="lb-bar">
+        <span id="ssPos" role="status"></span>
+        <div>
+          <button type="button" class="icon-btn" id="ssMusic" data-t-label="ssMusic"><span data-icon="music"></span></button>
+          <button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button>
+        </div>
+      </div>
+      <div class="lb-row">
+        <button type="button" class="icon-btn" id="ssPrev" data-t-label="prev"><span data-icon="prev"></span></button>
+        <div class="lb-stage"><img id="ssImg" alt="" draggable="false"></div>
+        <button type="button" class="icon-btn" id="ssNext" data-t-label="next"><span data-icon="next"></span></button>
+      </div>
+      <div class="meta-row"><span id="ssCap"></span></div>
+      <div class="lb-bar">
+        <button type="button" class="btn" id="ssPlay" data-t="ssPlay"></button>
+        <label class="stack"><span data-t="ssSpeed"></span><select class="field" id="ssSpeed"><option value="3000">3 s</option><option value="5000" selected>5 s</option><option value="8000">8 s</option><option value="12000">12 s</option></select></label>
+      </div>
+    </div>
+  </dialog>
   <dialog class="drawer" id="settings" aria-labelledby="settingsTitle">
     <div class="panel">
       <div class="panel-head">
@@ -555,6 +587,8 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
         <div class="row"><span id="l-sound" data-t="sfx"></span><button type="button" class="switch" role="switch" data-setting="sound" aria-labelledby="l-sound"></button></div>
         <fieldset><legend data-t="song"></legend><div class="stack" id="tracks"></div></fieldset>
         <label class="stack"><span class="row"><span data-t="volume"></span><output id="volumeOut"></output></span><input type="range" id="volume" min="0" max="100"></label>
+        <label class="stack"><span data-t="celebSoundLabel"></span><select class="field" id="celebSound"><option value="bells" data-t="sndBells"></option><option value="applause" data-t="sndApplause"></option><option value="chime" data-t="sndChime"></option></select></label>
+        <button type="button" class="btn block" id="celebTestBtn" data-t="sndTest"></button>
         <button type="button" class="btn block" id="previewBtn"><span data-icon="play"></span><span></span></button>
         <p class="hint" id="soundStatus" role="status"></p>
         <canvas id="viz" width="400" height="56" aria-hidden="true" hidden></canvas>
@@ -591,6 +625,7 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
         <label class="stack"><span class="row"><span data-t="fxIntensity"></span><output id="fxIntensityOut"></output></span><input type="range" id="fxIntensity" min="0" max="100"></label>
         <div class="row"><span id="l-fxOnClick" data-t="fxOnClick"></span><button type="button" class="switch" role="switch" data-setting="fxOnClick" aria-labelledby="l-fxOnClick"></button></div>
         <p class="hint" data-t="fxOnClickHint"></p>
+        <div class="row"><span id="l-tenths" data-t="tenths"></span><button type="button" class="switch" role="switch" data-setting="tenths" aria-labelledby="l-tenths"></button></div>
         <div class="row"><span id="l-ritual12" data-t="ritual12"></span><button type="button" class="switch" role="switch" data-setting="ritual12" aria-labelledby="l-ritual12"></button></div>
         <p class="hint" data-t="ritual12Hint"></p>
         <button type="button" class="btn block primary" id="presentBtn2"><span data-icon="expand"></span><span data-t="present"></span></button>
@@ -939,6 +974,25 @@ const STR = {
   wishBtn: ['Quemar el deseo', 'Burn the wish', 'Brûler le vœu', 'Queimar o desejo', 'Brucia il desiderio', 'Wunsch verbrennen'],
   wishEmpty: ['Escribe un deseo primero.', 'Write a wish first.', 'Écris d’abord un vœu.', 'Escreva um desejo primeiro.', 'Scrivi prima un desiderio.', 'Schreibe zuerst einen Wunsch.'],
   wishBurned: ['Tu deseo fue quemado. Que se cumpla.', 'Your wish was burned. May it come true.', 'Ton vœu a été brûlé. Qu’il se réalise.', 'Seu desejo foi queimado. Que se realize.', 'Il tuo desiderio è bruciato. Che si avveri.', 'Dein Wunsch ist verbrannt. Möge er in Erfüllung gehen.'],
+  tenths: ['Décimas de segundo en el último minuto', 'Tenths of a second in the last minute', 'Dixièmes de seconde la dernière minute', 'Décimos de segundo no último minuto', 'Decimi di secondo nell’ultimo minuto', 'Zehntelsekunden in der letzten Minute'],
+  celebShare: ['Compartir la celebración', 'Share the celebration', 'Partager la fête', 'Compartilhar a celebração', 'Condividi la festa', 'Feier teilen'],
+  celebCopy: ['Copiar mensaje', 'Copy message', 'Copier le message', 'Copiar mensagem', 'Copia il messaggio', 'Nachricht kopieren'],
+  celebNamed: ['¡Feliz {y}, {n}! 🎆', 'Happy {y}, {n}! 🎆', 'Bonne année {y}, {n} ! 🎆', 'Feliz {y}, {n}! 🎆', 'Buon {y}, {n}! 🎆', 'Frohes {y}, {n}! 🎆'],
+  celebAnon: ['¡Feliz {y}! 🎆', 'Happy {y}! 🎆', 'Bonne année {y} ! 🎆', 'Feliz {y}! 🎆', 'Buon {y}! 🎆', 'Frohes {y}! 🎆'],
+  celebGoals: ['Este año cumplí: {g}.', 'This year I achieved: {g}.', 'Cette année, j’ai accompli : {g}.', 'Este ano cumpri: {g}.', 'Quest’anno ho raggiunto: {g}.', 'Dieses Jahr habe ich geschafft: {g}.'],
+  celebClose: ['¡Que el próximo año sea aún mejor!', 'May next year be even better!', 'Que l’année prochaine soit encore meilleure !', 'Que o próximo ano seja ainda melhor!', 'Che il prossimo anno sia ancora migliore!', 'Möge das nächste Jahr noch besser werden!'],
+  celebSoundLabel: ['Sonido al llegar a cero', 'Sound at zero', 'Son à zéro', 'Som ao chegar a zero', 'Suono allo zero', 'Klang bei null'],
+  sndBells: ['Campanadas', 'Bells', 'Cloches', 'Sinos', 'Campane', 'Glocken'],
+  sndApplause: ['Aplausos suaves', 'Soft applause', 'Applaudissements doux', 'Aplausos suaves', 'Applausi leggeri', 'Sanfter Applaus'],
+  sndChime: ['Carillón suave', 'Soft chimes', 'Carillon doux', 'Carrilhão suave', 'Carillon leggero', 'Sanftes Glockenspiel'],
+  sndTest: ['Probar sonido de la celebración', 'Test the celebration sound', 'Tester le son de la fête', 'Testar o som da celebração', 'Prova il suono della festa', 'Feiersound testen'],
+  sndOff: ['Activa el sonido para probarlo.', 'Turn sound on to test it.', 'Active le son pour le tester.', 'Ative o som para testar.', 'Attiva il suono per provarlo.', 'Schalte den Ton ein, um ihn zu testen.'],
+  ssOpen: ['Ver presentación', 'Watch the slideshow', 'Voir le diaporama', 'Ver apresentação', 'Guarda la presentazione', 'Diashow ansehen'],
+  ssTitle: ['Presentación de fotos del año', 'This year’s photo slideshow', 'Diaporama des photos de l’année', 'Apresentação das fotos do ano', 'Presentazione delle foto dell’anno', 'Diashow der Fotos des Jahres'],
+  ssPlay: ['Reproducir', 'Play', 'Lecture', 'Reproduzir', 'Riproduci', 'Abspielen'],
+  ssPause: ['Pausar', 'Pause', 'Pause', 'Pausar', 'Pausa', 'Pause'],
+  ssSpeed: ['Velocidad de la presentación', 'Slideshow speed', 'Vitesse du diaporama', 'Velocidade da apresentação', 'Velocità della presentazione', 'Diashow-Geschwindigkeit'],
+  ssMusic: ['Música de fondo', 'Background music', 'Musique de fond', 'Música de fundo', 'Musica di sottofondo', 'Hintergrundmusik'],
   upFail: ['{f}: no se pudo subir. Quedó guardada en este navegador.', '{f}: upload failed. It is saved in this browser.', '{f} : envoi échoué. La photo reste dans ce navigateur.', '{f}: falha no envio. Ficou salva neste navegador.', '{f}: caricamento fallito. È salvata in questo browser.', '{f}: Upload fehlgeschlagen. Lokal gespeichert.'],
   noStore: ['El navegador no deja guardar fotos; se perderán al cerrar la página.', 'This browser cannot store photos; they will be lost when you close the page.', 'Ce navigateur ne peut pas stocker les photos ; elles seront perdues à la fermeture.', 'O navegador não permite salvar fotos; serão perdidas ao fechar.', 'Il browser non consente di salvare le foto; andranno perse alla chiusura.', 'Dieser Browser kann keine Fotos speichern; sie gehen beim Schließen verloren.'],
   galEmpty: ['Añade la primera foto de este año.', 'Add the first photo of the year.', 'Ajoutez la première photo de l’année.', 'Adicione a primeira foto do ano.', 'Aggiungi la prima foto dell’anno.', 'Füge das erste Foto des Jahres hinzu.'],
@@ -1203,6 +1257,8 @@ const defaults = () => ({
     capsule: '', capsuleSealed: false, capsuleOpenedAt: 0,
     cardFormat: 'portrait', cardBgPhoto: '',
     rituals: { toast: false, wishes: false, bells: false },
+    tenths: false,
+    celebSound: 'bells',
   },
   resolutions: [],
   countdowns: [],
@@ -1221,6 +1277,7 @@ function sanitize(raw) {
   const pick = (k, ok) => { if (ok(src[k])) o[k] = src[k]; };
   const oneOf = (list) => (v) => list.includes(v);
   pick('lang', oneOf(LANGS));
+  pick('celebSound', oneOf(['bells', 'applause', 'chime']));
   pick('theme', oneOf(['dark', 'light']));
   pick('accent', oneOf(ACCENTS));
   ['voice', 'music', 'sound', 'fx', 'reflect'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
@@ -1231,7 +1288,7 @@ function sanitize(raw) {
   pick('date', (v) => v === '' || Boolean(parseWall(v)));
   pick('zone', (v) => v === 'local' || validZone(v));
   pick('zoneName', (v) => typeof v === 'string' && v.length <= 120);
-  ['corridoAtZero', 'corridoLoop', 'fxOnClick', 'ritual12', 'capsuleSealed'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
+  ['corridoAtZero', 'corridoLoop', 'fxOnClick', 'ritual12', 'capsuleSealed', 'tenths'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
   ['corridoVolume', 'maxVolume', 'fxIntensity'].forEach((k) => pick(k, (v) => Number.isFinite(v) && v >= 0 && v <= 100));
   pick('capsuleOpenedAt', (v) => Number.isFinite(v) && v >= 0);
   if (typeof src.capsule === 'string') o.capsule = src.capsule.slice(0, 2000);
@@ -1629,6 +1686,35 @@ const Sound = (() => {
     if (!Store.data.settings.sound) return;
     tone(2093, { dur: 0.6, gain: 0.12 }); tone(2637, { dur: 0.9, gain: 0.08, at: 0.05 });
   };
+  const applause = () => {
+    const c = context();
+    if (!c) return;
+    const sr = c.sampleRate, dur = 2.6, n = Math.floor(sr * dur);
+    const buf = c.createBuffer(1, n, sr), d = buf.getChannelData(0);
+    const claps = Array.from({ length: 64 }, () => Math.random() * 2.1);
+    for (let i = 0; i < n; i++) {
+      const t0 = i / sr;
+      let env = 0;
+      for (const at of claps) { const dt = t0 - at; if (dt >= 0 && dt < 0.06) env += Math.exp(-dt * 85); }
+      d[i] = (Math.random() * 2 - 1) * Math.min(1, env) * (1 - 0.5 * t0 / dur);
+    }
+    const src = c.createBufferSource(), band = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf;
+    band.type = 'bandpass'; band.frequency.value = 1300; band.Q.value = 0.6;
+    g.gain.value = 0.35 * volCap();
+    src.connect(band).connect(g).connect(c.destination);
+    src.start();
+  };
+  const chime = () => {
+    [1046.5, 1318.5, 1568, 2093, 1568, 2093].forEach((f, i) => tone(f, { dur: 1.8, gain: 0.09, at: i * 0.16, type: 'sine' }));
+  };
+  function celebrate() {
+    if (!Store.data.settings.sound) return;
+    const kind = Store.data.settings.celebSound;
+    if (kind === 'applause') applause();
+    else if (kind === 'chime') chime();
+    else bell();
+  }
   function startSynth() {
     const c = context();
     if (!c || !sharedAnalyser) return null;
@@ -1793,7 +1879,7 @@ const Sound = (() => {
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, true));
 
   return {
-    click, bell, clink, tick, grape, apply, paint, preview, context, togglePause, trackLabel,
+    click, bell, clink, celebrate, tick, grape, apply, paint, preview, context, togglePause, trackLabel,
     setBoost: (v) => { if (boost !== v) { boost = v; apply(); } },
     playCorrido: () => playCorrido(false), stopCorrido, testCorrido,
   };
@@ -1889,7 +1975,7 @@ const Countdown = (() => {
     revealCapsule();
     if (live && Store.data.settings.corridoAtZero) Sound.playCorrido();
     if (!live) return;
-    Sound.bell();
+    Sound.celebrate();
     Voice.say(t('hny'), 0.95);
     Sound.setBoost(true); 
     scrollTo({ top: 0, behavior: RM.matches ? 'auto' : 'smooth' });
@@ -2009,6 +2095,30 @@ const Rituals = (() => {
     toast(t('wishBurned'));
   });
   $('#wishInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#wishBtn').click(); } });
+  return {};
+})();
+const Tenths = (() => {
+  let base = null, lastText = '', ring = null, out = null;
+  Countdown.subscribe((f) => { base = { left: f.left, at: performance.now() }; });
+  function paint() {
+    ring ||= document.querySelector('#val-s')?.parentElement || null;
+    out ||= document.getElementById('tenths');
+    if (ring && out) {
+      let text = '';
+      if (Store.data.settings.tenths && base && base.left > 0 && base.left <= 60000) {
+        const left = base.left - (performance.now() - base.at);
+        if (left > 0) { const ms = Math.floor(left / 100); text = `${Math.floor(ms / 10)}.${ms % 10}`; }
+      }
+      if (text !== lastText) {
+        lastText = text;
+        out.textContent = text;
+        out.hidden = !text;
+        ring.classList.toggle('tenths-on', Boolean(text));
+      }
+    }
+    requestAnimationFrame(paint);
+  }
+  requestAnimationFrame(paint);
   return {};
 })();
 const Media = (() => {
@@ -2294,7 +2404,7 @@ const Gallery = (() => {
       img.addEventListener('error', () => fig.classList.add('broken'));
       return fig;
     }));
-    $('#galEmpty').hidden = shown.length > 0; $('#galEmpty').textContent = photos.length ? t('galNoMatch') : t('galEmpty');
+    $('#galEmpty').hidden = shown.length > 0; $('#galEmpty').textContent = photos.length ? t('galNoMatch') : t('galEmpty'); $('#slideBtn').disabled = !photos.length;
     const pend = photos.filter((p) => p.pending).length; $('#galNote').textContent = t(uploadEndpoint() ? 'galCloud' : 'galLocal') + (pend ? ' ' + t('upPending', { n: pend }) : '');
   }
   function show(i, open = false) {
@@ -2403,6 +2513,39 @@ const Gallery = (() => {
     }
     busy = false;
   }
+  // Presentación de fotos: carrusel automático; la música de fondo se enciende mientras dura y luego vuelve a su estado.
+  let ssList = [], ssIndex = 0, ssTimer = 0, ssPlaying = false, ssMusicWas = false, ssMusicTouched = false;
+  function ssShow(i) {
+    if (!ssList.length) return;
+    ssIndex = (i + ssList.length) % ssList.length;
+    const p = ssList[ssIndex];
+    const img = $('#ssImg');
+    img.src = source(p);
+    img.alt = p.caption || t('openPhoto', { n: ssIndex + 1 });
+    $('#ssCap').textContent = label(p);
+    $('#ssPos').textContent = `${ssIndex + 1} / ${ssList.length}`;
+  }
+  function ssSchedule() {
+    clearInterval(ssTimer);
+    if (ssPlaying && ssList.length > 1) ssTimer = setInterval(() => ssShow(ssIndex + 1), Number($('#ssSpeed').value) || 5000);
+  }
+  function ssPaint() {
+    $('#ssPlay').textContent = t(ssPlaying ? 'ssPause' : 'ssPlay');
+    $('#ssPlay').setAttribute('aria-pressed', String(ssPlaying));
+    $('#ssMusic').setAttribute('aria-pressed', String(Boolean(Store.data.settings.music)));
+  }
+  function ssToggle(on = !ssPlaying) { ssPlaying = on && ssList.length > 1; ssSchedule(); ssPaint(); }
+  function ssStep(d) { ssShow(ssIndex + d); ssSchedule(); }
+  function slideshow() {
+    ssList = photos.slice();
+    if (!ssList.length) return;
+    ssMusicWas = Boolean(Store.data.settings.music);
+    ssMusicTouched = false;
+    if (!ssMusicWas) toggleSetting('music');
+    ssShow(0);
+    openDialog($('#slideshow'));
+    ssToggle(true);
+  }
   async function init() {
     const zone = $('#dropZone'), input = $('#photoInput');
     $('#phYear').value = new Date().getFullYear();
@@ -2414,6 +2557,20 @@ const Gallery = (() => {
     $('#galSearch').addEventListener('input', render);
     $('#photoUrlBtn').addEventListener('click', addUrl);
     $('#photoUrl').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addUrl(); } });
+    $('#slideBtn').addEventListener('click', slideshow);
+    $('#ssPrev').addEventListener('click', () => ssStep(-1));
+    $('#ssNext').addEventListener('click', () => ssStep(1));
+    $('#ssPlay').addEventListener('click', () => ssToggle());
+    $('#ssSpeed').addEventListener('change', ssSchedule);
+    $('#ssMusic').addEventListener('click', () => { toggleSetting('music'); ssMusicTouched = true; ssPaint(); });
+    const ss = $('#slideshow');
+    ss.addEventListener('close', () => { ssPlaying = false; clearInterval(ssTimer); if (!ssMusicTouched && Boolean(Store.data.settings.music) !== ssMusicWas) toggleSetting('music'); });
+    ss.addEventListener('keydown', (e) => {
+      if (e.target.matches('select')) return;
+      if (e.key === 'ArrowLeft') ssStep(-1);
+      else if (e.key === 'ArrowRight') ssStep(1);
+      else if (e.key === ' ') { e.preventDefault(); ssToggle(); }
+    });
 
     $('#lbPrev').addEventListener('click', () => show(current - 1));
     $('#lbNext').addEventListener('click', () => show(current + 1));
@@ -2698,6 +2855,7 @@ function renderChoices() {
   renderCountdowns();
   renderWorldList();
   $$('[data-ritual]').forEach((b) => b.setAttribute('aria-checked', String(Store.data.settings.rituals[b.dataset.ritual])));
+  $('#celebSound').value = Store.data.settings.celebSound;
 }
 
 const placeLabel = (r) => [r.name, r.admin && r.admin !== r.name ? r.admin : '', r.country].filter(Boolean).join(', ');
@@ -2762,6 +2920,14 @@ function renderWorldList() {
     h('span', { text: z.label }),
     h('small', { text: `${z.id} · ${fmtOffset(zoneOffset(Date.now(), z.id))}` }),
     h('button', { type: 'button', class: 'btn', text: t('countDel'), onclick: () => removeWorldZone(z.id) }))));
+}
+function celebrationText() {
+  const y = Countdown.year();
+  const name = Store.data.settings.name.trim();
+  const goals = Store.data.resolutions.filter((r) => r.done).map((r) => r.text).slice(0, 5);
+  const head = name ? t('celebNamed', { y, n: name }) : t('celebAnon', { y });
+  const body = goals.length ? ' ' + t('celebGoals', { g: goals.join(', ') }) : '';
+  return `${head}${body} ${t('celebClose')}`;
 }
 function fillCustomForm() {
   const s = cfg();
@@ -2963,6 +3129,14 @@ function initControls() {
     $('#langDlg').close();
   }));
   on('#shareBtn', 'click', share);
+  on('#celebSound', 'change', (e) => { Store.data.settings.celebSound = e.target.value; Store.save(); });
+  on('#celebTestBtn', 'click', () => { if (!Store.data.settings.sound) { toast(t('sndOff')); return; } Sound.celebrate(); });
+  on('#celebShareBtn', 'click', async () => {
+    const text = celebrationText();
+    if (navigator.share) { try { await navigator.share({ title: t('brand'), text }); return; } catch (err) { if (err.name === 'AbortError') return; } }
+    await copyText(text);
+  });
+  on('#celebCopyBtn', 'click', () => copyText(celebrationText()));
   on('#settingsBtn', 'click', () => { fillCustomForm(); openDialog($('#settings')); });
   $$('[data-setting]').forEach((b) => b.addEventListener('click', () => toggleSetting(b.dataset.setting)));
   $$('[data-ritual]').forEach((b) => b.addEventListener('click', () => { const r = Store.data.settings.rituals; r[b.dataset.ritual] = !r[b.dataset.ritual]; Store.save(); renderChoices(); }));
