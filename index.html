@@ -3325,6 +3325,20 @@ function boot() {
   if (section) addEventListener('load', () => setTimeout(() => document.getElementById(section).scrollIntoView({ block: 'start' }), 300));
 }
 boot();
+
+  // Exponemos estas funciones/objetos en window: el script de tipo "module" de
+  // Firebase (mas abajo) los usa como globales (openDialog, initDialog, etc.)
+  // pero al estar este script envuelto en una IIFE, sin esto no eran visibles
+  // fuera de ella y el modulo lanzaba ReferenceError al usarlos.
+  window.openDialog = openDialog;
+  window.initDialog = initDialog;
+  window.icon = icon;
+  window.renderAll = renderAll;
+  window.Store = Store;
+  window.t = t;
+  window.toast = toast;
+  window.safe = safe;
+  window.CONFIG = CONFIG;
 })();
   </script>
 <dialog class="drawer" id="account" aria-labelledby="accountTitle">
