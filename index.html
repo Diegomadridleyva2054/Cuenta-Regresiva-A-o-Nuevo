@@ -19,7 +19,7 @@
   <title>Cuenta regresiva Año Nuevo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Marcellus&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Marcellus&amp;family=Jost:wght@400;500&amp;display=swap" rel="stylesheet">
   <script>
     try {
       const s = JSON.parse(localStorage.getItem('nye.state.v3'))?.settings ?? {};
@@ -329,8 +329,25 @@ kbd{display:inline-block;min-width:1.8rem;padding:0 .4rem;border:1px solid var(-
   .stage[data-phase="done"] .pm-final{animation:bloom 1.6s cubic-bezier(.2,.8,.2,1) both}
   @keyframes bloom{from{opacity:0;transform:scale(.82);letter-spacing:.12em}}
   .ruler i{transition:width 1s linear}
+  .grapes i.on{animation:grape .5s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes grape{from{transform:scale(.4);opacity:0}}
 }
 html [hidden]{display:none}
+body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode #updateBar{display:none!important}
+.yearstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;max-width:640px;margin:1.35rem auto 0;text-align:center}
+.yearstats div{padding:.65rem .4rem;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.yearstats b{display:block;font:400 1.7rem Marcellus,serif;color:var(--accent);font-variant-numeric:tabular-nums}
+.yearstats span{font-size:.76rem;color:var(--ink-soft)}
+.grapes{display:flex;flex-wrap:wrap;justify-content:center;gap:.45rem;margin-top:1.15rem}
+.grapes i{display:block;width:13px;height:13px;border-radius:50%;background:var(--line);font-style:normal}
+.grapes i.on{background:var(--accent);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
+.capsule-reveal{max-width:34rem;margin-top:.5rem;padding:1.25rem 1.5rem;border:1px solid var(--line);border-radius:18px;background:var(--surface);text-align:left}
+.capsule-reveal h3{font-size:1.05rem;margin-bottom:.5rem;color:var(--accent)}
+.capsule-reveal p{font:italic 500 1.15rem/1.5 "Cormorant Garamond",serif;overflow-wrap:anywhere;white-space:pre-line}
+.capsule-sealed{display:flex;align-items:center;gap:.6rem;padding:.75rem .9rem;border:1px dashed var(--field);border-radius:12px;color:var(--ink-soft);font-size:.9rem}
+.segmented.block{display:flex;width:100%}
+.segmented.block button{flex:1}
+@media (hover:none),(max-width:640px){.tv-mode .reflection{display:none}}
   </style>
 </head>
 <body>
@@ -377,6 +394,12 @@ html [hidden]{display:none}
         <div class="ruler" id="yearBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-t-label="yearBar"><i id="yearFill"></i></div>
         <div class="months" id="months" aria-hidden="true"></div>
       </div>
+      <div class="yearstats" id="yearStats" aria-hidden="true">
+        <div><b id="statDays"></b><span data-t="statDays"></span></div>
+        <div><b id="statWeekend"></b><span data-t="statWeekend"></span></div>
+        <div><b id="statHours"></b><span data-t="statHours"></span></div>
+      </div>
+      <div class="grapes" id="grapes" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="actions">
         <button type="button" class="btn primary" id="presentBtn"><span data-icon="expand"></span><span data-t="present">Modo presentación</span></button>
         <button type="button" class="btn" id="rehearseBtn"><span data-icon="play"></span><span data-t="rehearse">Ensayar medianoche</span></button>
@@ -391,6 +414,10 @@ html [hidden]{display:none}
       <div class="media">
         <video id="video" controls playsinline preload="metadata"></video>
         <div class="video-fallback" id="videoFallback" hidden><b id="fallbackYear"></b><span data-t="videoMissing"></span></div>
+      </div>
+      <div class="capsule-reveal" id="capsuleReveal" hidden>
+        <h3 data-t="capsuleRevealTitle"></h3>
+        <p id="capsuleRevealText"></p>
       </div>
       <button type="button" class="btn primary" id="nextYearBtn"></button>
     </section>
@@ -476,6 +503,29 @@ html [hidden]{display:none}
         <button type="button" class="btn block" id="previewBtn"><span data-icon="play"></span><span></span></button>
         <p class="hint" id="soundStatus" role="status"></p>
         <canvas id="viz" width="400" height="56" aria-hidden="true" hidden></canvas>
+
+        <fieldset>
+          <legend data-t="corridoLegend"></legend>
+          <div class="row"><span id="l-corridoAtZero" data-t="corridoAtZero"></span><button type="button" class="switch" role="switch" data-setting="corridoAtZero" aria-labelledby="l-corridoAtZero"></button></div>
+          <div class="row"><span id="l-corridoLoop" data-t="corridoLoop"></span><button type="button" class="switch" role="switch" data-setting="corridoLoop" aria-labelledby="l-corridoLoop"></button></div>
+          <p class="hint" data-t="corridoLoopHint"></p>
+          <label class="stack"><span class="row"><span data-t="corridoVolume"></span><output id="corridoVolumeOut"></output></span><input type="range" id="corridoVolume" min="0" max="100"></label>
+          <button type="button" class="btn block" id="corridoTestBtn"><span data-icon="play"></span><span></span></button>
+          <p class="hint" id="corridoStatus" role="status"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend data-t="maxVolLegend"></legend>
+          <label class="stack"><span class="row"><span data-t="maxVolume"></span><output id="maxVolumeOut"></output></span><input type="range" id="maxVolume" min="20" max="100"></label>
+          <p class="hint" data-t="maxVolumeHint"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend data-t="localAudioLegend"></legend>
+          <button type="button" class="btn block" id="localAudioBtn"><span data-icon="upload"></span><span data-t="localAudioBtn"></span></button>
+          <input type="file" id="localAudioInput" accept="audio/mpeg,audio/mp3,audio/wav,audio/wave,audio/ogg,.mp3,.wav,.mpeg,.ogg" hidden>
+          <p class="hint" id="localAudioStatus" role="status"></p>
+        </fieldset>
       </div>
 
       <div role="tabpanel" id="pan-screen" aria-labelledby="tab-screen">
@@ -483,10 +533,20 @@ html [hidden]{display:none}
         <div class="row"><span id="l-fx" data-t="particles"></span><button type="button" class="switch" role="switch" data-setting="fx" aria-labelledby="l-fx"></button></div>
         <div class="row"><span id="l-reflect" data-t="reflect"></span><button type="button" class="switch" role="switch" data-setting="reflect" aria-labelledby="l-reflect"></button></div>
         <p class="hint" id="rmNote" data-t="reduced" hidden></p>
+        <label class="stack"><span class="row"><span data-t="fxIntensity"></span><output id="fxIntensityOut"></output></span><input type="range" id="fxIntensity" min="0" max="100"></label>
+        <div class="row"><span id="l-fxOnClick" data-t="fxOnClick"></span><button type="button" class="switch" role="switch" data-setting="fxOnClick" aria-labelledby="l-fxOnClick"></button></div>
+        <p class="hint" data-t="fxOnClickHint"></p>
+        <div class="row"><span id="l-ritual12" data-t="ritual12"></span><button type="button" class="switch" role="switch" data-setting="ritual12" aria-labelledby="l-ritual12"></button></div>
+        <p class="hint" data-t="ritual12Hint"></p>
         <button type="button" class="btn block primary" id="presentBtn2"><span data-icon="expand"></span><span data-t="present"></span></button>
         <button type="button" class="btn block" id="rehearseBtn2"><span data-icon="play"></span><span data-t="rehearse"></span></button>
         <button type="button" class="btn block" id="fireBtn" data-t="fire"></button>
         <button type="button" class="btn block" id="confettiBtn" data-t="conf"></button>
+        <fieldset>
+          <legend data-t="tvLegend"></legend>
+          <div class="row"><span id="l-tv" data-t="tvMode"></span><button type="button" class="switch" role="switch" id="tvBtn" aria-labelledby="l-tv"></button></div>
+          <p class="hint" data-t="tvHint"></p>
+        </fieldset>
       </div>
 
       <div role="tabpanel" id="pan-custom" aria-labelledby="tab-custom">
@@ -505,19 +565,45 @@ html [hidden]{display:none}
         </form>
         <button type="button" class="btn block" id="notifBtn" data-t="notif"></button>
         <p class="hint" data-t="notifNote"></p>
+
+        <fieldset>
+          <legend data-t="capsuleLegend"></legend>
+          <p class="hint" data-t="capsuleHint"></p>
+          <div class="stack" id="capsuleForm">
+            <textarea class="field" id="capsuleText" rows="4" maxlength="2000"></textarea>
+            <button type="button" class="btn block primary" id="capsuleSealBtn" data-t="capsuleSeal"></button>
+          </div>
+          <div class="capsule-sealed" id="capsuleSealedBox" hidden>
+            <span data-icon="help"></span>
+            <span id="capsuleSealedMsg"></span>
+          </div>
+          <button type="button" class="btn block" id="capsuleRewriteBtn" data-t="capsuleRewrite" hidden></button>
+        </fieldset>
       </div>
 
       <div role="tabpanel" id="pan-data" aria-labelledby="tab-data">
+        <fieldset>
+          <legend data-t="cardFormatLegend"></legend>
+          <div class="segmented block" role="group" data-t-label="cardFormatLegend">
+            <button type="button" data-format="portrait" data-t="fmtPortrait"></button>
+            <button type="button" data-format="landscape" data-t="fmtLandscape"></button>
+            <button type="button" data-format="story" data-t="fmtStory"></button>
+          </div>
+        </fieldset>
         <label class="check"><input type="checkbox" id="cardRes" checked><span data-t="cardRes"></span></label>
         <button type="button" class="btn block primary" id="cardBtn"><span data-icon="download"></span><span data-t="cardBtn"></span></button>
         <button type="button" class="btn block" id="wallBtn" data-t="wallBtn"></button>
         <button type="button" class="btn block" id="calBtn" data-t="calBtn"></button>
         <button type="button" class="btn block" id="linkBtn" data-t="linkBtn"></button>
         <p class="hint" data-t="linkNote"></p>
+        <p class="hint" id="linkPreview" role="status"></p>
+        <label class="check"><input type="checkbox" id="exportPhotos"><span data-t="exportPhotos"></span></label>
         <button type="button" class="btn block" id="exportBtn" data-t="exp"></button>
         <button type="button" class="btn block" id="importBtn" data-t="imp"></button>
         <input type="file" id="importInput" accept="application/json,.json" hidden>
         <p class="hint" data-t="expNote"></p>
+        <button type="button" class="btn block" id="swClearBtn" data-t="swClear"></button>
+        <p class="hint" data-t="swClearNote"></p>
         <button type="button" class="btn block danger" id="resetBtn" data-t="reset"></button>
       </div>
     </div>
@@ -567,7 +653,7 @@ html [hidden]{display:none}
   </dialog>
 
   <dialog class="presentation" id="presentation" aria-labelledby="pmTitle">
-    <div class="stage dark-scope" id="stage" tabindex="-1" autofocus data-toast-host data-phase="count">
+    <div class="stage dark-scope" id="stage" tabindex="-1" data-toast-host data-phase="count">
       <h2 class="sr-only" id="pmTitle" data-t="present"></h2>
       <div class="pm-top">
         <span class="pm-clock" id="pmClock"></span>
@@ -586,6 +672,8 @@ html [hidden]{display:none}
           <dt><kbd>M</kbd></dt><dd data-t="music"></dd>
           <dt><kbd>E</kbd></dt><dd data-t="rehearse"></dd>
           <dt><kbd>H</kbd></dt><dd data-t="kHelp"></dd>
+          <dt><kbd>R</kbd></dt><dd data-t="kFire"></dd>
+          <dt><kbd>Space</kbd></dt><dd data-t="kPause"></dd>
           <dt><kbd>Esc</kbd></dt><dd data-t="exit"></dd>
         </dl>
       </div>
@@ -599,6 +687,7 @@ html [hidden]{display:none}
           <div><b class="digits" id="pmS"></b><span data-t="secs"></span></div>
         </div>
         <div class="pm-year-line"><div class="ruler" aria-hidden="true"><i id="pmFill"></i></div><p id="pmPct"></p></div>
+        <div class="grapes" id="grapesPm" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <p class="pm-big" id="pmBig" aria-hidden="true"></p>
       <p class="pm-final" id="pmFinal" data-t="hny"></p>
@@ -618,6 +707,7 @@ html [hidden]{display:none}
   <script>
 'use strict';
 (() => {
+/* ───────── Textos. Cada fila: [es, en, fr, pt, it, de] ───────── */
 const LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
 const STR = {
   pageTitle: ['Cuenta regresiva Año Nuevo {y}', 'New Year {y} Countdown', 'Compte à rebours Nouvel An {y}', 'Contagem regressiva Ano Novo {y}', 'Conto alla rovescia Capodanno {y}', 'Silvester-Countdown {y}'],
@@ -799,24 +889,86 @@ const STR = {
   later: ['Más tarde', 'Later', 'Plus tard', 'Depois', 'Più tardi', 'Später'],
   updateHint: ['Cierra las demás pestañas y vuelve a abrir la página.', 'Close other tabs and reopen the page.', 'Fermez les autres onglets puis rouvrez la page.', 'Feche as outras abas e reabra a página.', 'Chiudi le altre schede e riapri la pagina.', 'Schließe andere Tabs und öffne die Seite neu.'],
   egg: ['Encontraste la sorpresa escondida', 'You found the hidden surprise', 'Vous avez trouvé la surprise', 'Você achou a surpresa escondida', 'Hai trovato la sorpresa nascosta', 'Du hast die Überraschung gefunden'],
+
+  statDays: ['Días restantes del año', 'Days left in the year', 'Jours restants dans l’année', 'Dias restantes no ano', 'Giorni rimasti nell’anno', 'Verbleibende Tage im Jahr'],
+  statWeekend: ['Fines de semana restantes', 'Weekends left', 'Week-ends restants', 'Fins de semana restantes', 'Weekend rimasti', 'Verbleibende Wochenenden'],
+  statHours: ['Horas restantes del año', 'Hours left in the year', 'Heures restantes dans l’année', 'Horas restantes no ano', 'Ore rimaste nell’anno', 'Verbleibende Stunden im Jahr'],
+
+  corridoLegend: ['Corrido de Año Nuevo', 'New Year’s corrido', 'Chanson de Nouvel An', 'Corrido de Ano Novo', 'Canzone di Capodanno', 'Neujahrs-Corrido'],
+  corridoAtZero: ['Reproducir corrido al llegar a cero', 'Play the corrido at zero', 'Jouer la chanson à zéro', 'Tocar o corrido ao chegar a zero', 'Riproduci la canzone allo zero', 'Corrido bei Null abspielen'],
+  corridoLoop: ['Mantener el corrido en bucle', 'Keep the corrido looping', 'Répéter la chanson en boucle', 'Manter o corrido em loop', 'Ripeti la canzone in loop', 'Corrido in Dauerschleife halten'],
+  corridoLoopHint: ['Si lo apagas, al salir de la celebración volverá la música ambiental anterior.', 'If off, leaving the celebration brings back the previous ambient music.', 'Si désactivé, la musique d’ambiance précédente reprend en quittant la célébration.', 'Se desligado, ao sair da comemoração volta a música ambiente anterior.', 'Se disattivato, uscendo dalla festa torna la musica di sottofondo precedente.', 'Ist es aus, kehrt beim Verlassen der Feier die vorherige Hintergrundmusik zurück.'],
+  corridoVolume: ['Volumen del corrido', 'Corrido volume', 'Volume de la chanson', 'Volume do corrido', 'Volume della canzone', 'Corrido-Lautstärke'],
+  corridoTest: ['Probar el corrido', 'Test the corrido', 'Tester la chanson', 'Testar o corrido', 'Prova la canzone', 'Corrido testen'],
+  corridoPlaying: ['Sonando el corrido 🎶', 'Playing the corrido 🎶', 'La chanson joue 🎶', 'Tocando o corrido 🎶', 'La canzone sta suonando 🎶', 'Der Corrido läuft 🎶'],
+  corridoBlocked: ['El navegador bloqueó el audio. Toca la pantalla para activarlo.', 'The browser blocked audio. Tap the screen to enable it.', 'Le navigateur a bloqué l’audio. Touchez l’écran pour l’activer.', 'O navegador bloqueou o áudio. Toque na tela para ativá-lo.', 'Il browser ha bloccato l’audio. Tocca lo schermo per attivarlo.', 'Der Browser hat den Ton blockiert. Tippe auf den Bildschirm, um ihn zu aktivieren.'],
+  corridoMissing: ['No se encontró {f}.', '{f} was not found.', '{f} est introuvable.', '{f} não foi encontrado.', '{f} non trovato.', '{f} wurde nicht gefunden.'],
+
+  maxVolLegend: ['Límite de seguridad', 'Safety limit', 'Limite de sécurité', 'Limite de segurança', 'Limite di sicurezza', 'Sicherheitsgrenze'],
+  maxVolume: ['Volumen máximo permitido', 'Maximum allowed volume', 'Volume maximal autorisé', 'Volume máximo permitido', 'Volume massimo consentito', 'Maximal erlaubte Lautstärke'],
+  maxVolumeHint: ['Limita todo el audio para no saturar los altavoces en fiestas.', 'Caps all audio so speakers don’t distort at parties.', 'Plafonne tout le son pour éviter de saturer les haut-parleurs.', 'Limita todo o áudio para não saturar as caixas de som.', 'Limita tutto l’audio per non saturare le casse.', 'Begrenzt die gesamte Lautstärke, damit Lautsprecher nicht übersteuern.'],
+
+  localAudioLegend: ['Audio local', 'Local audio', 'Audio local', 'Áudio local', 'Audio locale', 'Lokales Audio'],
+  localAudioBtn: ['Cargar audio desde el dispositivo', 'Load audio from device', 'Charger un audio depuis l’appareil', 'Carregar áudio do dispositivo', 'Carica audio dal dispositivo', 'Audio vom Gerät laden'],
+  localAudioLoaded: ['Cargado: {f}', 'Loaded: {f}', 'Chargé : {f}', 'Carregado: {f}', 'Caricato: {f}', 'Geladen: {f}'],
+  localAudioBad: ['Ese archivo no es un audio compatible.', 'That file is not a supported audio format.', 'Ce fichier n’est pas un format audio pris en charge.', 'Esse arquivo não é um áudio compatível.', 'Questo file non è un formato audio supportato.', 'Diese Datei ist kein unterstütztes Audioformat.'],
+
+  fxIntensity: ['Intensidad de partículas y fuegos', 'Particle & fireworks intensity', 'Intensité des particules et feux d’artifice', 'Intensidade de partículas e fogos', 'Intensità di particelle e fuochi', 'Intensität von Partikeln & Feuerwerk'],
+  fxOnClick: ['Fuegos artificiales al tocar la pantalla', 'Fireworks on screen tap', 'Feux d’artifice au toucher de l’écran', 'Fogos ao tocar na tela', 'Fuochi toccando lo schermo', 'Feuerwerk bei Bildschirmberührung'],
+  fxOnClickHint: ['Doble clic o doble toque en una zona libre lanza fuegos en ese punto.', 'Double-click or double-tap an empty area to launch fireworks there.', 'Double-cliquez ou double-touchez une zone libre pour y lancer un feu d’artifice.', 'Clique duplo ou toque duplo numa área livre lança fogos ali.', 'Doppio clic o doppio tocco su un’area libera lancia i fuochi lì.', 'Doppelklick oder Doppeltipp auf eine freie Stelle zündet dort Feuerwerk.'],
+  ritual12: ['Ritual de las 12 campanadas', '12 chimes ritual', 'Rituel des 12 coups de minuit', 'Ritual das 12 badaladas', 'Rituale dei 12 rintocchi', 'Ritual der 12 Glockenschläge'],
+  ritual12Hint: ['Muestra 12 esferas que se iluminan con los últimos 12 segundos.', 'Shows 12 spheres that light up with the last 12 seconds.', 'Affiche 12 sphères qui s’illuminent lors des 12 dernières secondes.', 'Mostra 12 esferas que se acendem nos últimos 12 segundos.', 'Mostra 12 sfere che si illuminano negli ultimi 12 secondi.', 'Zeigt 12 Kugeln, die in den letzten 12 Sekunden aufleuchten.'],
+
+  tvLegend: ['Modo TV / Kiosco', 'TV / Kiosk mode', 'Mode TV / Kiosque', 'Modo TV / Quiosque', 'Modalità TV / Chiosco', 'TV-/Kiosk-Modus'],
+  tvMode: ['Activar modo TV / Kiosco', 'Turn on TV / Kiosk mode', 'Activer le mode TV / Kiosque', 'Ativar modo TV / Quiosque', 'Attiva modalità TV / Chiosco', 'TV-/Kiosk-Modus aktivieren'],
+  tvHint: ['Oculta los controles y abre pantalla completa; ideal para una pantalla de fiesta.', 'Hides the controls and opens full screen; ideal for a party display.', 'Masque les contrôles et passe en plein écran ; idéal pour un écran de fête.', 'Oculta os controles e abre em tela cheia; ideal para uma tela de festa.', 'Nasconde i controlli e apre a schermo intero; ideale per uno schermo da festa.', 'Blendet die Bedienelemente aus und öffnet den Vollbildmodus – ideal für eine Party-Anzeige.'],
+
+  capsuleLegend: ['Cápsula del tiempo', 'Time capsule', 'Capsule temporelle', 'Cápsula do tempo', 'Capsula del tempo', 'Zeitkapsel'],
+  capsuleHint: ['Escribe una carta para tu yo del futuro. Quedará sellada hasta la medianoche.', 'Write a letter to your future self. It stays sealed until midnight.', 'Écrivez une lettre à votre futur vous. Elle restera scellée jusqu’à minuit.', 'Escreva uma carta para o seu eu do futuro. Ficará selada até a meia-noite.', 'Scrivi una lettera al tuo io futuro. Resterà sigillata fino a mezzanotte.', 'Schreib einen Brief an dein zukünftiges Ich. Er bleibt bis Mitternacht versiegelt.'],
+  capsuleSeal: ['Sellar cápsula', 'Seal capsule', 'Sceller la capsule', 'Selar cápsula', 'Sigilla la capsula', 'Kapsel versiegeln'],
+  capsuleSealedMsg: ['Sellada hasta la medianoche. Se abrirá sola.', 'Sealed until midnight. It will open on its own.', 'Scellée jusqu’à minuit. Elle s’ouvrira toute seule.', 'Selada até a meia-noite. Vai se abrir sozinha.', 'Sigillata fino a mezzanotte. Si aprirà da sola.', 'Bis Mitternacht versiegelt. Sie öffnet sich von selbst.'],
+  capsuleRewrite: ['Reescribir (perderás el sellado)', 'Rewrite (breaks the seal)', 'Réécrire (rompt le scellé)', 'Reescrever (perde o selo)', 'Riscrivi (rompe il sigillo)', 'Neu schreiben (hebt die Versiegelung auf)'],
+  capsuleRewriteAsk: ['¿Reescribir tu carta? Perderás el texto sellado actual.', 'Rewrite your letter? You’ll lose the currently sealed text.', 'Réécrire votre lettre ? Vous perdrez le texte scellé actuel.', 'Reescrever sua carta? Você perderá o texto selado atual.', 'Riscrivere la tua lettera? Perderai il testo sigillato attuale.', 'Brief neu schreiben? Der aktuell versiegelte Text geht verloren.'],
+  capsuleRevealTitle: ['Tu cápsula del tiempo', 'Your time capsule', 'Votre capsule temporelle', 'Sua cápsula do tempo', 'La tua capsula del tempo', 'Deine Zeitkapsel'],
+  capsuleOpenedToast: ['Tu cápsula del tiempo se ha abierto 💌', 'Your time capsule has opened 💌', 'Votre capsule temporelle s’est ouverte 💌', 'Sua cápsula do tempo se abriu 💌', 'La tua capsula del tempo si è aperta 💌', 'Deine Zeitkapsel hat sich geöffnet 💌'],
+
+  cardFormatLegend: ['Formato de la tarjeta', 'Card format', 'Format de la carte', 'Formato do cartão', 'Formato della cartolina', 'Kartenformat'],
+  fmtPortrait: ['Retrato', 'Portrait', 'Portrait', 'Retrato', 'Verticale', 'Hochformat'],
+  fmtLandscape: ['Horizontal', 'Landscape', 'Paysage', 'Horizontal', 'Orizzontale', 'Querformat'],
+  fmtStory: ['Historia', 'Story', 'Story', 'Story', 'Storia', 'Story'],
+  cardBgLabel: ['Foto de fondo (opcional)', 'Background photo (optional)', 'Photo de fond (facultatif)', 'Foto de fundo (opcional)', 'Foto di sfondo (facoltativa)', 'Hintergrundfoto (optional)'],
+  cardBgNone: ['Ninguna', 'None', 'Aucune', 'Nenhuma', 'Nessuna', 'Keines'],
+
+  exportPhotos: ['Incluir fotos en el respaldo (archivo más grande)', 'Include photos in the backup (larger file)', 'Inclure les photos dans la sauvegarde (fichier plus volumineux)', 'Incluir fotos no backup (arquivo maior)', 'Includi le foto nel backup (file più grande)', 'Fotos in die Sicherung einschließen (größere Datei)'],
+  swClear: ['Limpiar caché sin conexión', 'Clear offline cache', 'Vider le cache hors ligne', 'Limpar cache offline', 'Svuota cache offline', 'Offline-Cache leeren'],
+  swClearNote: ['Úsalo si la app muestra una versión vieja o se ve rota.', 'Use this if the app shows an old version or looks broken.', 'Utilisez ceci si l’appli affiche une ancienne version ou semble cassée.', 'Use isto se o app mostrar uma versão antiga ou parecer quebrado.', 'Usalo se l’app mostra una versione vecchia o sembra rotta.', 'Nutze dies, wenn die App eine alte Version zeigt oder kaputt wirkt.'],
+  swClearOk: ['Caché limpiada. Recarga la página.', 'Cache cleared. Reload the page.', 'Cache vidé. Rechargez la page.', 'Cache limpo. Recarregue a página.', 'Cache svuotata. Ricarica la pagina.', 'Cache geleert. Lade die Seite neu.'],
+  swClearFail: ['No se pudo limpiar la caché.', 'Could not clear the cache.', 'Impossible de vider le cache.', 'Não foi possível limpar o cache.', 'Impossibile svuotare la cache.', 'Cache konnte nicht geleert werden.'],
+  noSW: ['Este navegador no usa service worker.', 'This browser does not use a service worker.', 'Ce navigateur n’utilise pas de service worker.', 'Este navegador não usa service worker.', 'Questo browser non usa un service worker.', 'Dieser Browser verwendet keinen Service Worker.'],
+
+  kFire: ['Lanzar fuegos', 'Launch fireworks', 'Lancer un feu d’artifice', 'Soltar fogos', 'Lancia fuochi', 'Feuerwerk zünden'],
+  kPause: ['Pausar o reanudar el audio', 'Pause or resume audio', 'Mettre en pause ou reprendre l’audio', 'Pausar ou retomar o áudio', 'Metti in pausa o riprendi l’audio', 'Audio pausieren oder fortsetzen'],
 };
 
 const CONFIG = Object.freeze({
 
   uploadProxyUrl: '',
   tracks: [
-    ['Corrido-Año-Nuevo.mp3', 'corrido del año nuevo'],
+    ['Casa Suave.mp3', 'Musica para relajarse'],
     ['Corporativa.mp3', 'Música corporativa'],
     ['Optimista.mp3', 'Música optimista'],
     ['Inspiradora.mp3', 'Música inspiradora'],
     ['Late.mp3', 'Música para pensar'],
     ['Pop.mp3', 'Música pop'],
+    ['corrido-año-nuevo.mp3', 'Corrido de medianoche (especial)'],
   ],
+  corrido: 'corrido-año-nuevo.mp3',
   video: 'año-nuevo.mp4',
   celebrationWindow: 24 * 3600e3,
   rehearsalSeconds: 15,
   reflection: { first: 120e3, visible: 30e3, every: 300e3 },
   photos: { maxCount: 60, maxBytes: 15 * 1024 * 1024, maxSide: 1600, quality: 0.84, types: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'] },
+  localAudio: { maxBytes: 20 * 1024 * 1024, types: ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/wave', 'audio/x-wav', 'audio/ogg'] },
   storageKey: 'nye.state.v3',
 });
 
@@ -899,7 +1051,13 @@ const LEGACY_KEYS = ['voiceEnabled', 'musicEnabled', 'soundEnabled', 'language',
 
 const defaults = () => ({
   v: 3,
-  settings: { lang: 'es', theme: 'dark', accent: 'oro', voice: true, music: false, sound: true, fx: true, reflect: true, track: CONFIG.tracks[0][0], volume: 20, name: '', message: '', date: '', zone: 'local' },
+  settings: {
+    lang: 'es', theme: 'dark', accent: 'oro', voice: true, music: false, sound: true, fx: true, reflect: true, track: CONFIG.tracks[0][0], volume: 20, name: '', message: '', date: '', zone: 'local',
+    corridoAtZero: true, corridoLoop: true, corridoVolume: 70, maxVolume: 100,
+    fxIntensity: 50, fxOnClick: true, ritual12: true,
+    capsule: '', capsuleSealed: false, capsuleOpenedAt: 0,
+    cardFormat: 'portrait', cardBgPhoto: '',
+  },
   resolutions: [],
   meta: { dismissed: 0, legacyPhotos: false },
 });
@@ -921,6 +1079,12 @@ function sanitize(raw) {
   if (typeof src.message === 'string') o.message = src.message.slice(0, 280);
   pick('date', (v) => v === '' || Boolean(parseWall(v)));
   pick('zone', oneOf(['local', ...ZONE_IDS]));
+  ['corridoAtZero', 'corridoLoop', 'fxOnClick', 'ritual12', 'capsuleSealed'].forEach((k) => pick(k, (v) => typeof v === 'boolean'));
+  ['corridoVolume', 'maxVolume', 'fxIntensity'].forEach((k) => pick(k, (v) => Number.isFinite(v) && v >= 0 && v <= 100));
+  pick('capsuleOpenedAt', (v) => Number.isFinite(v) && v >= 0);
+  if (typeof src.capsule === 'string') o.capsule = src.capsule.slice(0, 2000);
+  pick('cardFormat', oneOf(['portrait', 'landscape', 'story']));
+  if (typeof src.cardBgPhoto === 'string') o.cardBgPhoto = src.cardBgPhoto.slice(0, 60);
 
   const seen = new Set();
   out.resolutions = (Array.isArray(raw.resolutions) ? raw.resolutions : [])
@@ -1094,6 +1258,7 @@ async function copyText(text) {
   }
 }
 
+const fxScale = () => 0.35 + (Store.data.settings.fxIntensity / 100) * 1.3; // 0.35x–1.65x según el ajuste de intensidad
 const FX = (() => {
   const layer = $('#fxLayer');
   const [fw, cf] = [$('#fwCanvas'), $('#cfCanvas')];
@@ -1115,9 +1280,8 @@ const FX = (() => {
     const light = !inStage && Store.data.settings.theme === 'light';
     palette = [css.getPropertyValue('--accent').trim(), css.getPropertyValue('--accent-2').trim(), light ? '#9b2c4f' : '#ffffff', light ? '#1d4e89' : '#ffd700'];
   }
-  function burst() {
-    const x = w * (0.12 + Math.random() * 0.76), y = ht * (0.12 + Math.random() * 0.4);
-    const main = rnd(palette), n = w < 600 ? 56 : 100;
+  function burst(x = w * (0.12 + Math.random() * 0.76), y = ht * (0.12 + Math.random() * 0.4)) {
+    const main = rnd(palette), n = Math.round((w < 600 ? 56 : 100) * fxScale());
     for (let i = 0; i < n; i++) {
       const angle = (Math.PI * 2 * i) / n + Math.random() * 0.2;
       const speed = (0.6 + Math.random() * 0.5) * (i % 3 ? 6 : 3.2);
@@ -1166,10 +1330,17 @@ const FX = (() => {
     }
     return true;
   }
+  function burstAt(x, y) {
+    if (RM.matches) return false;
+    start();
+    burst(x, y);
+    return true;
+  }
   function confetti() {
     if (RM.matches) return false;
     start();
-    for (let i = bits.length; i < 240; i++) {
+    const max = Math.round(240 * fxScale());
+    for (let i = bits.length; i < max; i++) {
       bits.push({ x: Math.random() * w, y: -20 - Math.random() * ht * 0.7, vx: (Math.random() - 0.5) * 2, vy: 1.5 + Math.random() * 2, r: Math.random() * 6.3, vr: (Math.random() - 0.5) * 0.2, s: 3 + Math.random() * 4, c: rnd(palette) });
     }
     return true;
@@ -1181,7 +1352,7 @@ const FX = (() => {
     layer.hidden = true;
   }
   addEventListener('resize', () => { if (raf) size(); });
-  return { fireworks, confetti, stop, mount: (parent) => parent.append(layer) };
+  return { fireworks, burstAt, confetti, stop, mount: (parent) => parent.append(layer) };
 })();
 
 const Dust = (() => {
@@ -1215,18 +1386,32 @@ const Dust = (() => {
   return { sync };
 })();
 
+let localTrack = null; // { url, name } — pista cargada desde el dispositivo (ver LocalAudioDB)
 const Sound = (() => {
   let ac = null, synth = null, boost = false, previewing = false, previewTimer = 0, blocked = false;
+  let corridoActive = false, corridoBlocked = false, corridoPreviewing = false, corridoPreviewTimer = 0;
+  let sharedAnalyser = null, playerSource = null, corridoSource = null;
   const failed = new Set();
   const player = new Audio();
   player.loop = true;
   player.preload = 'none';
+  const corridoPlayer = new Audio();
+  corridoPlayer.preload = 'none';
 
+  const volCap = () => Store.data.settings.maxVolume / 100;
+
+  function ensureGraph() {
+    if (!ac) return;
+    if (!sharedAnalyser) { sharedAnalyser = ac.createAnalyser(); sharedAnalyser.fftSize = 128; sharedAnalyser.connect(ac.destination); }
+    if (!playerSource) { try { playerSource = ac.createMediaElementSource(player); playerSource.connect(sharedAnalyser); } catch { /* ya conectado o el navegador no admite captura */ } }
+    if (!corridoSource) { try { corridoSource = ac.createMediaElementSource(corridoPlayer); corridoSource.connect(sharedAnalyser); } catch { /* ídem */ } }
+  }
   function context() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return null;
     ac = ac || new Ctx();
     if (ac.state === 'suspended') ac.resume().then(paint).catch(() => {});
+    ensureGraph();
     return ac;
   }
   function tone(freq, { dur = 0.2, gain = 0.2, at = 0, type = 'sine' } = {}) {
@@ -1235,12 +1420,14 @@ const Sound = (() => {
     const osc = c.createOscillator(), g = c.createGain(), t0 = c.currentTime + at;
     osc.type = type; osc.frequency.value = freq;
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(gain, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * volCap()), t0 + 0.01);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     osc.connect(g).connect(c.destination);
     osc.start(t0); osc.stop(t0 + dur + 0.05);
   }
   const click = () => { if (Store.data.settings.sound) tone(660, { dur: 0.14, gain: 0.18, type: 'triangle' }); };
+  const tick = () => { if (Store.data.settings.sound) tone(1800, { dur: 0.045, gain: 0.05, type: 'sine' }); };
+  const grape = (n) => { if (Store.data.settings.sound) tone(523.25 * 2 ** (n / 24), { dur: 0.3, gain: 0.14, type: 'triangle' }); };
   const bell = () => {
     if (!Store.data.settings.sound) return;
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, { dur: 2.4, gain: 0.15, at: i * 0.18 }); tone(f * 2.76, { dur: 0.9, gain: 0.03, at: i * 0.18 }); });
@@ -1248,12 +1435,11 @@ const Sound = (() => {
 
   function startSynth() {
     const c = context();
-    if (!c) return null;
-    const master = c.createGain(), analyser = c.createAnalyser(), filter = c.createBiquadFilter();
-    analyser.fftSize = 128;
+    if (!c || !sharedAnalyser) return null;
+    const master = c.createGain(), filter = c.createBiquadFilter();
     filter.type = 'lowpass'; filter.frequency.value = 1100;
     master.gain.value = 0;
-    filter.connect(master).connect(analyser).connect(c.destination);
+    filter.connect(master).connect(sharedAnalyser);
     const chords = [[220, 277.18, 329.63], [196, 246.94, 329.63], [174.61, 220, 261.63], [196, 246.94, 293.66]];
     const oscs = chords[0].map((f, i) => {
       const o = c.createOscillator();
@@ -1270,8 +1456,7 @@ const Sound = (() => {
     };
     timer = setTimeout(move, 4000);
     const node = {
-      analyser,
-      volume: (v) => master.gain.setTargetAtTime(v * 0.45, c.currentTime, 0.2),
+      volume: (v) => master.gain.setTargetAtTime(v * 0.45 * volCap(), c.currentTime, 0.2),
       stop() {
         clearTimeout(timer);
         master.gain.setTargetAtTime(0, c.currentTime, 0.1);
@@ -1285,11 +1470,12 @@ const Sound = (() => {
   function stopSynth() { synth?.stop(); synth = null; }
 
   function visualize() {
-    if (!synth) return;
+    const active = synth || !player.paused || !corridoPlayer.paused;
+    if (!active) return;
     const cv = $('#viz');
-    if (cv.offsetParent && !RM.matches) {
-      const x = cv.getContext('2d'), data = new Uint8Array(synth.analyser.frequencyBinCount);
-      synth.analyser.getByteFrequencyData(data);
+    if (cv.offsetParent && !RM.matches && sharedAnalyser) {
+      const x = cv.getContext('2d'), data = new Uint8Array(sharedAnalyser.frequencyBinCount);
+      sharedAnalyser.getByteFrequencyData(data);
       x.clearRect(0, 0, cv.width, cv.height);
       x.fillStyle = getComputedStyle(cv).color;
       const bar = cv.width / 32;
@@ -1301,25 +1487,40 @@ const Sound = (() => {
     requestAnimationFrame(visualize);
   }
 
+  function trackLabel(file) {
+    if (file === 'local:current') return localTrack?.name || file;
+    return CONFIG.tracks.find(([f]) => f === file)?.[1] || file;
+  }
+  function trackSrc(file) {
+    if (file === 'local:current') return localTrack?.url || '';
+    return encodeURI(file);
+  }
+
   function paint() {
     const s = Store.data.settings;
     const playing = previewing || boost || s.music;
-    const name = CONFIG.tracks.find(([f]) => f === s.track)?.[1];
     if (synth) blocked = ac?.state !== 'running';
-    $('#soundStatus').textContent = !playing ? '' : blocked ? t('tapSound') : synth ? t('synth') : t('playing', { x: name });
-    $('#viz').hidden = !synth;
+    $('#soundStatus').textContent = !playing ? '' : blocked ? t('tapSound') : synth ? t('synth') : t('playing', { x: trackLabel(s.track) });
+    $('#viz').hidden = !(synth || !player.paused || !corridoPlayer.paused);
     $('#previewBtn span').textContent = t(previewing ? 'stop' : 'preview');
     $('#pmMusic').setAttribute('aria-pressed', String(s.music));
+    $('#corridoStatus').textContent = !corridoActive ? '' : corridoBlocked ? t('corridoBlocked') : t('corridoPlaying');
+    $('#corridoTestBtn span:last-child').textContent = t(corridoPreviewing ? 'stop' : 'corridoTest');
   }
 
   function apply() {
     const s = Store.data.settings;
-    player.volume = s.volume / 100;
+    player.volume = Math.min(1, (s.volume / 100) * volCap());
+    corridoPlayer.volume = Math.min(1, (s.corridoVolume / 100) * volCap());
     synth?.volume(s.volume / 100);
+    if (corridoActive) { player.pause(); stopSynth(); return paint(); }
     if (!(previewing || boost || s.music)) { player.pause(); stopSynth(); blocked = false; return paint(); }
     if (failed.has(s.track)) { player.pause(); synth = synth || startSynth(); return paint(); }
+    const src = trackSrc(s.track);
+    if (!src) { fail(s.track); return paint(); }
     stopSynth();
-    if (player.dataset.track !== s.track) { player.dataset.track = s.track; player.src = encodeURI(s.track); }
+    const key = s.track === 'local:current' ? src : s.track;
+    if (player.dataset.track !== key) { player.dataset.track = key; player.src = src; }
     player.play().then(() => { blocked = false; paint(); }).catch((err) => {
       if (err.name === 'NotAllowedError') { blocked = true; paint(); }
       else if (err.name !== 'AbortError') fail(s.track);
@@ -1329,7 +1530,7 @@ const Sound = (() => {
   function fail(track) {
     if (!track || failed.has(track)) return;
     failed.add(track);
-    toast(t('missing', { f: track }));
+    toast(t('missing', { f: trackLabel(track) }));
     apply();
   }
   player.addEventListener('error', () => fail(player.dataset.track));
@@ -1340,10 +1541,66 @@ const Sound = (() => {
     if (on) previewTimer = setTimeout(() => preview(false), 8000);
     apply();
   }
-  const unlock = () => { if (blocked) { context(); apply(); } };
+
+  /* ---- Corrido obligatorio de medianoche: reproductor independiente del ambiental ---- */
+  let corridoRetryArmed = false;
+  function armCorridoRetry() {
+    if (corridoRetryArmed) return;
+    corridoRetryArmed = true;
+    const retry = () => {
+      corridoRetryArmed = false;
+      ['pointerdown', 'keydown'].forEach((ev) => document.removeEventListener(ev, retry, true));
+      if (corridoActive) playCorrido();
+    };
+    ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, retry, true));
+  }
+  function playCorrido(test = false) {
+    const s = Store.data.settings;
+    context();
+    corridoPlayer.loop = test ? false : s.corridoLoop;
+    corridoPlayer.volume = Math.min(1, (s.corridoVolume / 100) * volCap());
+    if (corridoPlayer.dataset.src !== CONFIG.corrido) { corridoPlayer.dataset.src = CONFIG.corrido; corridoPlayer.src = encodeURI(CONFIG.corrido); }
+    corridoActive = true;
+    corridoBlocked = false;
+    corridoPreviewing = test;
+    try { corridoPlayer.currentTime = 0; } catch { /* aún no hay metadata cargada */ }
+    corridoPlayer.play().then(() => { corridoBlocked = false; paint(); }).catch((err) => {
+      if (err.name === 'NotAllowedError') { corridoBlocked = true; armCorridoRetry(); paint(); }
+      else { corridoActive = false; corridoPreviewing = false; toast(t('corridoMissing', { f: CONFIG.corrido })); paint(); }
+    });
+    paint();
+    if (test) { clearTimeout(corridoPreviewTimer); corridoPreviewTimer = setTimeout(() => stopCorrido(false), 8000); }
+  }
+  function stopCorrido(restoreAmbient) {
+    corridoActive = false;
+    corridoPreviewing = false;
+    clearTimeout(corridoPreviewTimer);
+    corridoPlayer.pause();
+    paint();
+    if (restoreAmbient) apply();
+  }
+  corridoPlayer.addEventListener('error', () => { if (corridoActive) { corridoActive = false; corridoPreviewing = false; toast(t('corridoMissing', { f: CONFIG.corrido })); paint(); } });
+  const testCorrido = () => { corridoPreviewing ? stopCorrido(false) : playCorrido(true); };
+
+  const activeMedia = () => (corridoActive ? corridoPlayer : player);
+  function togglePause() {
+    const el = activeMedia();
+    if (!el.src) return;
+    if (el.paused) el.play().catch(() => {}); else el.pause();
+    paint();
+  }
+
+  const unlock = () => {
+    if (blocked) { context(); apply(); }
+    if (corridoBlocked && corridoActive) playCorrido();
+  };
   ['pointerdown', 'keydown'].forEach((ev) => document.addEventListener(ev, unlock, true));
 
-  return { click, bell, apply, paint, preview, context, setBoost: (v) => { if (boost !== v) { boost = v; apply(); } } };
+  return {
+    click, bell, tick, grape, apply, paint, preview, context, togglePause, trackLabel,
+    setBoost: (v) => { if (boost !== v) { boost = v; apply(); } },
+    playCorrido: () => playCorrido(false), stopCorrido, testCorrido,
+  };
 })();
 
 const Voice = {
@@ -1433,6 +1690,8 @@ const Countdown = (() => {
     FX.fireworks(live ? 16 : 6);
     FX.confetti();
     Media.load();
+    revealCapsule();
+    if (live && Store.data.settings.corridoAtZero) Sound.playCorrido();
     if (!live) return;
     Sound.bell();
     Voice.say(t('hny'), 0.95);
@@ -1446,6 +1705,8 @@ const Countdown = (() => {
     FX.stop();
     Voice.cancel();
     Sound.setBoost(false);
+    Sound.stopCorrido(true);
+    $('#capsuleReveal').hidden = true;
     Media.pause();
   }
   function resetRun() { spoken.clear(); lastLeft = null; clearTimeout(simTimer); }
@@ -1569,6 +1830,13 @@ function initBoard() {
     }
   });
 
+  Countdown.subscribe((f) => {
+    const lit = Store.data.settings.ritual12 && f.left > 0 && f.secs <= 12;
+    for (const el of [$('#grapes'), $('#grapesPm')]) {
+      el.hidden = !lit;
+      $$('i', el).forEach((g, i) => g.classList.toggle('on', lit && i < 13 - f.secs));
+    }
+  });
   const rows = ZONE_IDS.map((id) => {
     const row = h('li', { class: 'city' }, h('span', { class: 'city-name' }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
     $('#cities').append(row);
@@ -1887,9 +2155,9 @@ const Cards = (() => {
     if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] += '…'; }
     return lines.map((l) => { let s = l; while (s.length > 2 && x.measureText(s).width > maxWidth) s = `${s.slice(0, -2)}…`; return s; });
   }
-  async function draw(wide, includeResolutions) {
+  async function draw(wide, includeResolutions, tall = 1350) {
     await loadFonts();
-    const W = wide ? 1920 : 1080, H = wide ? 1080 : 1350;
+    const W = wide ? 1920 : 1080, H = wide ? 1080 : tall;
     const canvas = h('canvas', { width: W, height: H });
     const x = canvas.getContext('2d');
     const css = getComputedStyle($('#stage'));
@@ -1914,6 +2182,7 @@ const Cards = (() => {
     }
 
     x.textAlign = 'center';
+    x.translate(0, wide ? 0 : (H - 1350) / 2);
     const write = (str, y, font, color) => { x.font = font; x.fillStyle = color; x.fillText(str, W / 2, y, W - 200); };
     const serif = (px) => `400 ${px}px Marcellus, serif`;
     const italic = (px) => `italic 500 ${px}px "Cormorant Garamond", serif`;
@@ -1967,7 +2236,10 @@ const Cards = (() => {
     download(blob, `${wide ? 'fondo' : 'tarjeta'}-ano-nuevo-${year}.png`);
     toast(t('downloaded'));
   }
-  return { card: (include) => draw(false, include), wallpaper: () => draw(true, false) };
+  return {
+    card: (include) => { const f = Store.data.settings.cardFormat; return draw(f === 'landscape', include, f === 'story' ? 1920 : 1350); },
+    wallpaper: () => draw(true, false),
+  };
 })();
 
 const Presentation = (() => {
@@ -2006,8 +2278,8 @@ const Presentation = (() => {
     $('#pmRehearse').addEventListener('click', rehearsal);
     ['pointermove', 'pointerdown', 'keydown', 'focusin'].forEach((ev) => dlg.addEventListener(ev, stir));
     dlg.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
-      const actions = { f: fullscreen, m: () => toggleSetting('music'), e: rehearsal, h: () => toggleKeys(), '?': () => toggleKeys() };
+      if (e.ctrlKey || e.metaKey || e.altKey || (e.key === ' ' && e.target.closest('button, input, select, textarea, a'))) return;
+      const actions = { f: fullscreen, m: () => toggleSetting('music'), e: rehearsal, h: () => toggleKeys(), '?': () => toggleKeys(), ' ': () => Sound.togglePause() };
       const run = actions[e.key.toLowerCase()];
       if (run) { e.preventDefault(); run(); }
     });
@@ -2078,6 +2350,14 @@ function syncControls() {
   $$('[data-setting]').forEach((b) => b.setAttribute('aria-checked', String(s[b.dataset.setting])));
   $('#volume').value = s.volume;
   $('#volumeOut').textContent = `${s.volume} %`;
+  $('#corridoVolume').value = s.corridoVolume;
+  $('#corridoVolumeOut').textContent = `${s.corridoVolume} %`;
+  $('#maxVolume').value = s.maxVolume;
+  $('#maxVolumeOut').textContent = `${s.maxVolume} %`;
+  $('#fxIntensity').value = s.fxIntensity;
+  $('#fxIntensityOut').textContent = `${s.fxIntensity} %`;
+  $$('[data-format]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.format === s.cardFormat)));
+  $('#tvBtn').setAttribute('aria-checked', String(document.body.classList.contains('tv-mode')));
 }
 
 function toggleSetting(key) {
@@ -2093,7 +2373,7 @@ function toggleSetting(key) {
 
 function renderChoices() {
   const s = Store.data.settings;
-  $('#tracks').replaceChildren(...CONFIG.tracks.map(([file, name]) => {
+  $('#tracks').replaceChildren(...[...CONFIG.tracks, ...(localTrack ? [['local:current', localTrack.name]] : [])].map(([file, name]) => {
     const radio = h('input', { type: 'radio', name: 'track', value: file });
     radio.checked = file === s.track;
     radio.addEventListener('change', () => { s.track = file; Store.save(); Sound.apply(); });
@@ -2130,6 +2410,27 @@ function paintPersonal() {
   }
 }
 
+function paintCapsule() {
+  const s = Store.data.settings;
+  const sealed = s.capsuleSealed && Boolean(s.capsule);
+  $('#capsuleForm').hidden = sealed;
+  $('#capsuleSealedBox').hidden = !sealed;
+  $('#capsuleSealedMsg').textContent = t('capsuleSealedMsg');
+  $('#capsuleRewriteBtn').hidden = !sealed;
+  if (!sealed) $('#capsuleText').value = s.capsule;
+}
+function revealCapsule() {
+  const s = Store.data.settings;
+  if (!s.capsuleSealed || !s.capsule) return;
+  Object.assign(s, { capsuleSealed: false, capsuleOpenedAt: Date.now() });
+  Store.save();
+  $('#capsuleRevealText').textContent = s.capsule;
+  $('#capsuleReveal').hidden = false;
+  paintCapsule();
+  toast(t('capsuleOpenedToast'));
+}
+const blobToDataURL = (blob) => new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
+
 function renderAll() {
   document.documentElement.lang = lang();
   $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
@@ -2140,15 +2441,17 @@ function renderAll() {
   Gallery.render();
   Countdown.paintHeadings();
   paintPersonal();
+  paintCapsule();
   syncControls();
   Sound.paint();
   Reflection.paint();
   $('#rmNote').hidden = !RM.matches;
 }
 
-function exportData() {
+async function exportData() {
   const { settings, resolutions } = Store.data;
-  const json = JSON.stringify({ app: 'nye-countdown', v: 3, exportedAt: new Date().toISOString(), settings, resolutions }, null, 2);
+  const photos = $('#exportPhotos').checked ? await Promise.all((await PhotoDB.all()).map(async (p) => ({ name: p.name, caption: p.caption, year: p.year, created: p.created, data: p.view ? await blobToDataURL(p.view) : p.remote }))) : undefined;
+  const json = JSON.stringify({ app: 'nye-countdown', v: 3, exportedAt: new Date().toISOString(), settings, resolutions, photos }, null, 2);
   download(new Blob([json], { type: 'application/json' }), 'ano-nuevo-datos.json');
   toast(t('downloaded'));
 }
@@ -2156,13 +2459,21 @@ function exportData() {
 async function importData(file) {
   if (!file) return;
   let json = null;
-  if (file.size <= 512 * 1024) json = parseJSON(await file.text(), null);
+  if (file.size <= 64 * 1024 * 1024) json = parseJSON(await file.text(), null);
   if (json?.app !== 'nye-countdown' || json.v !== 3) { toast(t('impBad')); return; }
   if (!(await ask(t('impAsk'), 'imp'))) return;
   const { legacyPhotos } = Store.data.meta;
   Store.data = sanitize(json);
   Store.data.meta = { dismissed: 0, legacyPhotos };
   Store.save();
+  if (Array.isArray(json.photos)) {
+    for (const p of json.photos.filter((x) => typeof x?.data === 'string' && x.data.startsWith('data:'))) {
+      const [head, b64] = p.data.split(',');
+      const bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+      await PhotoDB.put({ id: uid(), created: Number(p.created) || Date.now(), caption: String(p.caption || '').slice(0, 80), year: String(p.year || '').slice(0, 4), name: String(p.name || 'foto.jpg').slice(0, 120), view: new Blob([bytes], { type: head.slice(5, head.indexOf(';')) }), original: null, remote: null });
+    }
+    location.reload();
+  }
   override = {};
   applyLook();
   Countdown.retarget();
@@ -2337,6 +2648,55 @@ function initControls() {
   on('#importInput', 'change', async (e) => { await importData(e.target.files[0]); e.target.value = ''; });
   on('#resetBtn', 'click', resetAll);
   on('#confirmOk', 'click', () => $('#confirmDlg').close('ok'));
+  on('#corridoTestBtn', 'click', () => Sound.testCorrido());
+  on('#corridoVolume', 'input', (e) => { Store.data.settings.corridoVolume = Number(e.target.value); Store.save(); syncControls(); Sound.apply(); });
+  on('#maxVolume', 'input', (e) => { Store.data.settings.maxVolume = Number(e.target.value); Store.save(); syncControls(); Sound.apply(); });
+  on('#fxIntensity', 'input', (e) => { Store.data.settings.fxIntensity = Number(e.target.value); Store.save(); syncControls(); });
+  $$('[data-format]').forEach((b) => b.addEventListener('click', () => { Store.data.settings.cardFormat = b.dataset.format; Store.save(); syncControls(); }));
+  on('#tvBtn', 'click', () => {
+    const enable = !document.body.classList.contains('tv-mode');
+    document.body.classList.toggle('tv-mode', enable);
+    $('#tvBtn').setAttribute('aria-checked', String(enable));
+    if (enable) { $('#settings').close(); document.documentElement.requestFullscreen?.().catch(() => {}); }
+    else if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('tv-mode')) $('#tvBtn').click(); });
+  on('#swClearBtn', 'click', async () => {
+    try {
+      await Promise.all(((await navigator.serviceWorker?.getRegistrations()) ?? []).map((r) => r.unregister()));
+      await Promise.all((await caches.keys()).map((k) => caches.delete(k)));
+      toast(t('swClearOk'));
+    } catch { toast(t('swClearFail')); }
+  });
+  on('#capsuleSealBtn', 'click', () => {
+    const text = $('#capsuleText').value.trim();
+    if (!text) return $('#capsuleText').focus();
+    Object.assign(Store.data.settings, { capsule: text.slice(0, 2000), capsuleSealed: true, capsuleOpenedAt: 0 });
+    Store.save();
+    paintCapsule();
+    toast(t('saved'));
+  });
+  on('#capsuleRewriteBtn', 'click', async () => {
+    if (!(await ask(t('capsuleRewriteAsk'), 'capsuleRewrite'))) return;
+    Store.data.settings.capsuleSealed = false;
+    Store.save();
+    paintCapsule();
+    $('#capsuleText').focus();
+  });
+  on('#localAudioBtn', 'click', () => $('#localAudioInput').click());
+  on('#localAudioInput', 'change', (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    const { types, maxBytes } = CONFIG.localAudio;
+    if (!file || !(types.includes(file.type) || /\.(mp3|mpeg|wav|ogg)$/i.test(file.name)) || file.size > maxBytes) { $('#localAudioStatus').textContent = t('localAudioBad'); return; }
+    if (localTrack) URL.revokeObjectURL(localTrack.url);
+    localTrack = { url: URL.createObjectURL(file), name: file.name.replace(/\.[^.]+$/, '').slice(0, 60) };
+    Store.data.settings.track = 'local:current';
+    Store.save();
+    renderChoices();
+    Sound.apply();
+    $('#localAudioStatus').textContent = t('localAudioLoaded', { f: localTrack.name });
+  });
 }
 
 function initDelight() {
@@ -2357,7 +2717,7 @@ function initDelight() {
     if (step === konami.length) { step = 0; if (FX.confetti()) toast(t('egg')); }
   });
   document.addEventListener('dblclick', (e) => {
-    if (!e.target.closest('button, input, textarea, select, a, label, dialog, .band')) FX.fireworks(5);
+    if (Store.data.settings.fxOnClick && !e.target.closest('button, input, textarea, select, a, label, dialog, .band')) FX.fireworks(5);
   });
 }
 
