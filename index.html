@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://i.ibb.co https://api.imgbb.com https://geocoding-api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://firebaseinstallations.googleapis.com https://www.googleapis.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com wss://firestore.googleapis.com; frame-src https://new-year-dml.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'">
-  <meta name="description" content="Cuenta regresiva interactiva hacia el Año Nuevo con música, fuegos artificiales, propósitos y galería.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob:; connect-src 'self' https://i.ibb.co https://api.imgbb.com https://geocoding-api.open-meteo.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://firebasestorage.googleapis.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://www.googleapis.com https://www.gstatic.com https://analytics.google.com https://*.google-analytics.com https://*.analytics.google.com wss://firestore.googleapis.com; frame-src https://new-year-dml.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'">  <meta name="description" content="Cuenta regresiva interactiva hacia el Año Nuevo con música, fuegos artificiales, propósitos y galería.">
   <meta name="theme-color" content="#050a1a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -29,6 +28,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&amp;family=Marcellus&amp;family=Jost:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
   <script>
     try {
       const s = JSON.parse(localStorage.getItem('nye.state.v3'))?.settings ?? {};
@@ -816,7 +816,6 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
   <script>
 'use strict';
 (() => {
-/* ───────── Textos. Cada fila: [es, en, fr, pt, it, de] ───────── */
 const LANGS = ['es', 'en', 'fr', 'pt', 'it', 'de'];
 const STR = {
   pageTitle: ['Cuenta regresiva Año Nuevo {y}', 'New Year {y} Countdown', 'Compte à rebours Nouvel An {y}', 'Contagem regressiva Ano Novo {y}', 'Conto alla rovescia Capodanno {y}', 'Silvester-Countdown {y}'],
@@ -3335,7 +3334,7 @@ boot();
     </div>
     <p id="accStatus"></p>
     <p id="syncStatus" role="status" aria-live="polite" hidden></p>
-    <div id="accForm" class="stack">
+    <form id="accForm" class="stack" novalidate>
       <label class="stack"><span data-t="accEmail"></span><input type="email" id="authEmail" autocomplete="email"></label>
       <label class="stack"><span data-t="accPass"></span><input type="password" id="authPass" autocomplete="current-password"></label>
       <div class="row">
@@ -3346,7 +3345,7 @@ boot();
       <p data-t="accOr"></p>
       <button type="button" class="btn block" id="btnGoogle" data-t="accGoogle"></button>
       <button type="button" class="btn block" id="btnGuest" data-t="accGuest" data-close></button>
-    </div>
+    </form>
     <button type="button" class="btn block" id="btnLogout" data-t="accLogout" hidden></button>
     <p id="authMsg" role="alert"></p>
   </div>
@@ -3358,15 +3357,17 @@ import { getAnalytics, isSupported } from 'https://www.gstatic.com/firebasejs/10
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-// Fase 2: cuenta y sincronización. Local sigue siendo la copia inmediata; la nube se reconcilia por marca de tiempo.
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
 const firebaseConfig = { apiKey: 'AIzaSyDkPwOvkOKCX_Vx-_4ZG7F-sxZf1BHujZM', authDomain: 'new-year-dml.firebaseapp.com', projectId: 'new-year-dml', storageBucket: 'new-year-dml.firebasestorage.app', messagingSenderId: '1090925819870', appId: '1:1090925819870:web:d6d720fda2c9bde0c14f4f', measurementId: 'G-5XK5W7KW0Q' };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
 
-const STAMP = 'nye.localAt';  // hora del último cambio local (ms)
-const OWNER = 'nye.cloudUid'; // cuenta a la que pertenecen los datos de este navegador
+const STAMP = 'nye.localAt';
+const OWNER = 'nye.cloudUid';
 const stateRef = (uid) => doc(db, 'users', uid, 'data', 'state');
 let user = null;
 
@@ -3433,7 +3434,7 @@ async function reconcile(u) {
     const snap = await getDoc(stateRef(u.uid));
     const localAt = Number(safe.get(STAMP)) || 0;
     const owner = safe.get(OWNER);
-    const foreign = owner !== null && owner !== u.uid; // datos de otra cuenta en este navegador
+    const foreign = owner !== null && owner !== u.uid;
     safe.set(OWNER, u.uid);
     if (snap.exists()) {
       const cloud = snap.data();
@@ -3448,6 +3449,10 @@ async function reconcile(u) {
   }
 }
 
+$('#accForm')?.addEventListener('submit', (e) => {
+  e.preventDefault();
+  $('#btnLogin').click();
+});
 $('#btnLogin').onclick = () => run(async () => {
   const { email, pass } = fields();
   if (!email || !pass) return msg(t('accNeedCreds'));
@@ -3477,7 +3482,6 @@ $('#btnLogout').onclick = () => run(() => signOut(auth));
 $('#accountBtn').addEventListener('click', () => openDialog($('#account')));
 $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setTimeout(renderAccount, 0)));
 
-// Puente para la galería: fotos en users/{uid}/photos/{id}.
 window.NYE_CLOUD = {
   savePhoto(p) {
     if (!user || !p.remote) return;
@@ -3493,7 +3497,6 @@ window.NYE_CLOUD = {
   },
 };
 
-// Arranque: el boot clásico ya cargó Store; este módulo corre después del DOM.
 initDialog($('#account'));
 document.querySelectorAll('#account [data-icon], #accountBtn [data-icon]').forEach((el) => el.replaceChildren(icon(el.dataset.icon)));
 renderAll();
