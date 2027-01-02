@@ -847,6 +847,12 @@ const STR = {
   accErrEmail: ['El correo no es válido.', 'That email is not valid.', 'Cet e-mail n’est pas valide.', 'Este e-mail não é válido.', 'Questa e-mail non è valida.', 'Diese E-Mail ist ungültig.'],
   accErrCred: ['Correo o contraseña incorrectos.', 'Incorrect email or password.', 'E-mail ou mot de passe incorrect.', 'E-mail ou senha incorretos.', 'E-mail o password non corrette.', 'E-Mail oder Passwort falsch.'],
   accAdopted: ['Datos de la nube cargados en este navegador.', 'Cloud data loaded into this browser.', 'Données du cloud chargées dans ce navigateur.', 'Dados da nuvem carregados neste navegador.', 'Dati dal cloud caricati in questo browser.', 'Cloud-Daten in diesen Browser geladen.'],
+  accErrThrottled: ['Demasiados intentos. Espera un momento y vuelve a intentarlo.', 'Too many attempts. Wait a moment and try again.', 'Trop de tentatives. Patiente un instant et réessaie.', 'Muitas tentativas. Aguarde um instante e tente de novo.', 'Troppi tentativi. Attendi un momento e riprova.', 'Zu viele Versuche. Warte einen Moment und versuche es erneut.'],
+  accErrDisabled: ['Esta cuenta está deshabilitada.', 'This account has been disabled.', 'Ce compte a été désactivé.', 'Esta conta foi desativada.', 'Questo account è stato disabilitato.', 'Dieses Konto wurde deaktiviert.'],
+  accConflictAsk: ['Este navegador tiene datos de otra cuenta. Si continúas, se reemplazarán con los de esta cuenta.', 'This browser has data from a different account. Continuing will replace it with this account’s data.', 'Ce navigateur contient des données d’un autre compte. Continuer les remplacera par celles de ce compte.', 'Este navegador tem dados de outra conta. Continuar vai substituí-los pelos desta conta.', 'Questo browser contiene dati di un altro account. Continuando verranno sostituiti con quelli di questo account.', 'Dieser Browser enthält Daten eines anderen Kontos. Wenn du fortfährst, werden sie durch die Daten dieses Kontos ersetzt.'],
+  accConflictReplace: ['Reemplazar', 'Replace', 'Remplacer', 'Substituir', 'Sostituisci', 'Ersetzen'],
+  showPass: ['Mostrar contraseña', 'Show password', 'Afficher le mot de passe', 'Mostrar senha', 'Mostra password', 'Passwort anzeigen'],
+  hidePass: ['Ocultar contraseña', 'Hide password', 'Masquer le mot de passe', 'Ocultar senha', 'Nascondi password', 'Passwort ausblenden'],
   syncSynced: ['Sincronizado', 'Synced', 'Synchronisé', 'Sincronizado', 'Sincronizzato', 'Synchronisiert'],
   syncSaving: ['Guardando…', 'Saving…', 'Enregistrement…', 'Salvando…', 'Salvataggio…', 'Wird gespeichert…'],
   syncOffline: ['Sin conexión: se guardará al volver', 'Offline: will save when back online', 'Hors ligne : enregistrement au retour', 'Sem conexão: será salvo ao voltar', 'Offline: salvataggio al ritorno della connessione', 'Offline: wird gespeichert, sobald du online bist'],
@@ -1227,6 +1233,8 @@ const ICONS = {
   download: '<path d="M12 4v11M8 11l4 4 4-4M5 20h14"/>',
   upload: '<path d="M12 16V5M8 9l4-4 4 4M5 20h14"/>',
   help: '<circle cx="12" cy="12" r="9.500"/><path d="M9.300 9.300a2.800 2.800 0 114.400 2.300c-1.100.800-1.700 1.400-1.700 2.600M12 17.500v.100"/>',
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+  'eye-off': '<path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.1A10.7 10.7 0 0112 5c6 0 10 7 10 7a17.2 17.2 0 01-2.900 3.800M6.4 6.4C3.6 8.3 2 12 2 12s4 7 10 7c1.3 0 2.5-.3 3.6-.7"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -3339,6 +3347,7 @@ boot();
   window.toast = toast;
   window.safe = safe;
   window.CONFIG = CONFIG;
+  window.ask = ask;
 })();
   </script>
 <dialog class="drawer" id="account" aria-labelledby="accountTitle">
@@ -3346,13 +3355,20 @@ boot();
     <div class="panel-head">
       <div class="box-head"><h2 id="accountTitle" data-t="account">Cuenta</h2><button type="button" class="icon-btn" data-close data-t-label="close"><span data-icon="close"></span></button></div>
     </div>
+    <div class="acc-avatar" aria-hidden="true"><span data-icon="user"></span></div>
     <p id="accStatus"></p>
     <p id="syncStatus" role="status" aria-live="polite" hidden></p>
     <form id="accForm" class="stack" novalidate>
-      <label class="stack"><span data-t="accEmail"></span><input type="email" id="authEmail" autocomplete="email"></label>
-      <label class="stack"><span data-t="accPass"></span><input type="password" id="authPass" autocomplete="current-password"></label>
+      <label class="stack"><span data-t="accEmail"></span><input type="email" class="field" id="authEmail" autocomplete="email"></label>
+      <div class="stack">
+        <label for="authPass"><span data-t="accPass"></span></label>
+        <div class="field-wrap">
+          <input type="password" class="field" id="authPass" autocomplete="current-password">
+          <button type="button" class="icon-btn toggle-pass" id="togglePass" data-t-label="showPass" aria-pressed="false"><span data-icon="eye"></span></button>
+        </div>
+      </div>
       <div class="row">
-        <button type="button" class="btn" id="btnLogin" data-t="accLogin"></button>
+        <button type="button" class="btn primary" id="btnLogin" data-t="accLogin"></button>
         <button type="button" class="btn" id="btnRegister" data-t="accRegister"></button>
       </div>
       <button type="button" class="btn block" id="btnReset" data-t="accReset"></button>
@@ -3368,7 +3384,7 @@ boot();
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getAnalytics, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics.js';
-import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, sendPasswordResetEmail, signOut, setPersistence, browserLocalPersistence } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -3377,6 +3393,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const firebaseConfig = { apiKey: 'AIzaSyDkPwOvkOKCX_Vx-_4ZG7F-sxZf1BHujZM', authDomain: 'new-year-dml.firebaseapp.com', projectId: 'new-year-dml', storageBucket: 'new-year-dml.firebasestorage.app', messagingSenderId: '1090925819870', appId: '1:1090925819870:web:d6d720fda2c9bde0c14f4f', measurementId: 'G-5XK5W7KW0Q' };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+setPersistence(auth, browserLocalPersistence).catch(() => {});
 const db = getFirestore(app);
 isSupported().then((ok) => { if (ok) getAnalytics(app); }).catch(() => {});
 
@@ -3394,14 +3411,29 @@ function errorText(e) {
   if (c.includes('weak-password')) return t('accErrWeak');
   if (c.includes('invalid-email')) return t('accErrEmail');
   if (c.includes('invalid-credential') || c.includes('wrong-password') || c.includes('user-not-found')) return t('accErrCred');
+  if (c.includes('too-many-requests')) return t('accErrThrottled');
+  if (c.includes('user-disabled')) return t('accErrDisabled');
   if (c.includes('network-request-failed')) return t('syncOffline');
   return t('accErr');
 }
 
-async function run(action) {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const validEmail = (v) => EMAIL_RE.test(v);
+const setInvalid = (el, bad) => el.setAttribute('aria-invalid', String(Boolean(bad)));
+const ACC_BTNS = () => [$('#btnLogin'), $('#btnRegister'), $('#btnReset'), $('#btnGoogle')];
+function setFormBusy(busy, activeBtn) {
+  ACC_BTNS().forEach((b) => { b.disabled = busy; });
+  activeBtn?.classList.toggle('is-loading', busy);
+  if (activeBtn) activeBtn.disabled = busy;
+}
+
+async function run(action, btn) {
   msg();
+  setFormBusy(true, btn);
   try { await action(); } catch (e) {
     if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e?.code)) msg(errorText(e));
+  } finally {
+    setFormBusy(false, btn);
   }
 }
 
@@ -3449,6 +3481,10 @@ async function reconcile(u) {
     const localAt = Number(safe.get(STAMP)) || 0;
     const owner = safe.get(OWNER);
     const foreign = owner !== null && owner !== u.uid;
+    if (foreign && !(await ask(t('accConflictAsk'), 'accConflictReplace'))) {
+      safe.set(OWNER, u.uid);
+      return Cloud.push();
+    }
     safe.set(OWNER, u.uid);
     if (snap.exists()) {
       const cloud = snap.data();
@@ -3469,30 +3505,51 @@ $('#accForm')?.addEventListener('submit', (e) => {
 });
 $('#btnLogin').onclick = () => run(async () => {
   const { email, pass } = fields();
+  setInvalid($('#authEmail'), Boolean(email) && !validEmail(email));
   if (!email || !pass) return msg(t('accNeedCreds'));
+  if (!validEmail(email)) return msg(t('accErrEmail'));
   await signInWithEmailAndPassword(auth, email, pass);
+  setInvalid($('#authEmail'), false);
   $('#authPass').value = '';
-});
+}, $('#btnLogin'));
 $('#btnRegister').onclick = () => run(async () => {
   const { email, pass } = fields();
+  setInvalid($('#authEmail'), Boolean(email) && !validEmail(email));
+  setInvalid($('#authPass'), Boolean(pass) && pass.length < 6);
   if (!email || !pass) return msg(t('accNeedCreds'));
+  if (!validEmail(email)) return msg(t('accErrEmail'));
+  if (pass.length < 6) return msg(t('accErrWeak'));
   await createUserWithEmailAndPassword(auth, email, pass);
+  setInvalid($('#authEmail'), false); setInvalid($('#authPass'), false);
   $('#authPass').value = '';
-});
+}, $('#btnRegister'));
 $('#btnReset').onclick = () => run(async () => {
   const { email } = fields();
+  setInvalid($('#authEmail'), Boolean(email) && !validEmail(email));
   if (!email) return msg(t('accNeedEmail'));
+  if (!validEmail(email)) return msg(t('accErrEmail'));
   await sendPasswordResetEmail(auth, email);
+  setInvalid($('#authEmail'), false);
   msg(t('accResetSent'));
-});
+}, $('#btnReset'));
 $('#btnGoogle').onclick = () => run(async () => {
   const provider = new GoogleAuthProvider();
   try { await signInWithPopup(auth, provider); } catch (e) {
     if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/web-storage-unsupported'].includes(e.code)) return signInWithRedirect(auth, provider);
     throw e;
   }
+}, $('#btnGoogle'));
+$('#btnLogout').onclick = () => run(() => signOut(auth), $('#btnLogout'));
+$('#togglePass').addEventListener('click', (e) => {
+  const btn = e.currentTarget;
+  const field = $('#authPass');
+  const show = field.type === 'password';
+  field.type = show ? 'text' : 'password';
+  btn.setAttribute('aria-pressed', String(show));
+  btn.setAttribute('aria-label', t(show ? 'hidePass' : 'showPass'));
+  btn.title = t(show ? 'hidePass' : 'showPass');
+  btn.replaceChildren(icon(show ? 'eye-off' : 'eye'));
 });
-$('#btnLogout').onclick = () => run(() => signOut(auth));
 $('#accountBtn').addEventListener('click', () => openDialog($('#account')));
 $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setTimeout(renderAccount, 0)));
 
