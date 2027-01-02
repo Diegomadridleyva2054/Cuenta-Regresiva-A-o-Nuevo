@@ -475,7 +475,28 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
 
     <section class="band" id="world" aria-labelledby="worldTitle">
       <div class="band-head"><h2 id="worldTitle" data-t="world">La medianoche alrededor del mundo</h2><p data-t="worldSub"></p></div>
-      <div class="band-body"><ol class="cities" id="cities"></ol></div>
+      <!-- From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/soft-dingo-98
+MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
+<div class="band-body dingo">
+        <div class="dingo-toolbar">
+          <button type="button" class="btn" id="dingoPrev" data-t-label="prev"><span data-icon="prev"></span></button>
+          <button type="button" class="btn" id="dingoNext" data-t-label="next"><span data-icon="next"></span></button>
+          <button type="button" class="btn" id="dingoView" aria-pressed="false" data-t="dingoViewToggle"></button>
+        </div>
+        <div class="dingo-stage" id="dingoStage">
+          <div class="dingo-stars" aria-hidden="true"><div class="dingo-star dingo-star-1"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-2"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-3"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-4"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-5"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-6"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div><div class="dingo-star dingo-star-7"><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-br"></div><div class="dingo-corner dingo-corner-bl"></div></div><div class="dingo-corner-star"><div class="dingo-corner dingo-corner-tr"></div><div class="dingo-corner dingo-corner-tl"></div></div></div></div>
+          <div class="dingo-planet" id="dingoGlobe" role="group" tabindex="0" data-t-label="dingoLabel">
+            <canvas class="dingo-canvas" id="dingoCanvas" width="360" height="360" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <ol class="cities dingo-list" id="dingoList" hidden></ol>
+        <div class="dingo-card" id="dingoCard" aria-live="polite" hidden>
+          <div class="dingo-head-row"><h3 id="dingoName"></h3><button type="button" class="btn" id="dingoClose" data-t="close"></button></div>
+          <p id="dingoZone"></p>
+          <p id="dingoTime"></p>
+          <p class="dingo-state" id="dingoState"></p>
+        </div>
+      </div>
     </section>
 
     <section class="band" id="resolutions" aria-labelledby="resTitle">
@@ -1002,6 +1023,10 @@ const STR = {
   tagsPh: ['Etiquetas, separadas por comas', 'Tags, separated by commas', 'Étiquettes, séparées par des virgules', 'Etiquetas, separadas por vírgulas', 'Etichette, separate da virgole', 'Schlagwörter, durch Kommas getrennt'],
   cropLabel: ['Recorte al subir', 'Crop when uploading', 'Recadrage à l’envoi', 'Recorte ao enviar', 'Ritaglio al caricamento', 'Zuschnitt beim Hochladen'],
   cropNone: ['Sin recorte', 'No crop', 'Sans recadrage', 'Sem recorte', 'Nessun ritaglio', 'Kein Zuschnitt'],
+  dingoViewToggle: ['Cambiar planeta / lista', 'Switch globe / list', 'Changer globe / liste', 'Trocar globo / lista', 'Cambia globo / elenco', 'Globus / Liste wechseln'],
+  dingoLabel: ['Planeta con las medianoches del mundo', 'Globe with the world’s midnights', 'Globe avec les minuits du monde', 'Globo com as meia-noites do mundo', 'Globo con le mezzanotti del mondo', 'Globus mit den Mitternächten der Welt'],
+  dingoLocal: ['Hora local', 'Local time', 'Heure locale', 'Hora local', 'Ora locale', 'Ortszeit'],
+  dingoApprox: ['ubicación aproximada', 'approximate location', 'emplacement approximatif', 'localização aproximada', 'posizione approssimativa', 'ungefähre Lage'],
   upFail: ['{f}: no se pudo subir. Quedó guardada en este navegador.', '{f}: upload failed. It is saved in this browser.', '{f} : envoi échoué. La photo reste dans ce navigateur.', '{f}: falha no envio. Ficou salva neste navegador.', '{f}: caricamento fallito. È salvata in questo browser.', '{f}: Upload fehlgeschlagen. Lokal gespeichert.'],
   noStore: ['El navegador no deja guardar fotos; se perderán al cerrar la página.', 'This browser cannot store photos; they will be lost when you close the page.', 'Ce navigateur ne peut pas stocker les photos ; elles seront perdues à la fermeture.', 'O navegador não permite salvar fotos; serão perdidas ao fechar.', 'Il browser non consente di salvare le foto; andranno perse alla chiusura.', 'Dieser Browser kann keine Fotos speichern; sie gehen beim Schließen verloren.'],
   galEmpty: ['Añade la primera foto de este año.', 'Add the first photo of the year.', 'Ajoutez la première photo de l’année.', 'Adicione a primeira foto do ano.', 'Aggiungi la prima foto dell’anno.', 'Füge das erste Foto des Jahres hinzu.'],
@@ -1281,7 +1306,7 @@ function sanitize(raw) {
   const out = defaults();
   if (!raw || typeof raw !== 'object') return out;
   const src = raw.settings || {};
-  if (Array.isArray(raw.worldExtra)) out.worldExtra = raw.worldExtra.filter((z) => z && validZone(z.id) && typeof z.label === 'string' && !ZONE_IDS.includes(z.id)).slice(0, 6).map((z) => ({ id: z.id, label: z.label.slice(0, 80) }));
+  if (Array.isArray(raw.worldExtra)) out.worldExtra = raw.worldExtra.filter((z) => z && validZone(z.id) && typeof z.label === 'string' && !ZONE_IDS.includes(z.id)).slice(0, 6).map((z) => ({ id: z.id, label: z.label.slice(0, 80), ...(Number.isFinite(z.lat) ? { lat: z.lat, lon: z.lon } : {}) }));
   if (Array.isArray(raw.countdowns)) out.countdowns = raw.countdowns.filter((c) => c && typeof c.id === 'string' && typeof c.label === 'string' && (c.zone === 'local' || validZone(c.zone)) && (c.date === '' || Boolean(parseWall(c.date)))).slice(0, 12).map((c) => ({ id: c.id.slice(0, 40), label: c.label.slice(0, 80), date: c.date, zone: c.zone }));
   const o = out.settings;
   if (src.rituals && typeof src.rituals === 'object') o.rituals = { toast: src.rituals.toast === true, wishes: src.rituals.wishes === true, bells: src.rituals.bells === true };
@@ -1367,7 +1392,7 @@ const Geo = (() => {
   const offline = (q) => {
     const needle = q.toLowerCase();
     return WORLD.filter(([z, names]) => z.toLowerCase().includes(needle) || names.some((n) => n.toLowerCase().includes(needle)))
-      .map(([z, names]) => ({ name: names[li()], country: '', admin: '', zone: z }));
+      .map(([z, names]) => ({ name: names[li()], country: '', admin: '', zone: z, lat: PLACES[z][0], lon: PLACES[z][1] }));
   };
   async function search(query) {
     const q = query.trim().slice(0, 80), key = `${lang()}|${q.toLowerCase()}`;
@@ -1382,7 +1407,7 @@ const Geo = (() => {
       const json = await res.json();
       const results = (json.results || [])
         .filter((r) => validZone(r.timezone))
-        .map((r) => ({ name: String(r.name || q), country: String(r.country || ''), admin: String(r.admin1 || ''), zone: r.timezone }));
+        .map((r) => ({ name: String(r.name || q), country: String(r.country || ''), admin: String(r.admin1 || ''), zone: r.timezone, lat: Number(r.latitude), lon: Number(r.longitude) }));
       cache[key] = { at: Date.now(), results };
       prune(cache);
       safe.set(KEY, JSON.stringify(cache));
@@ -2185,40 +2210,229 @@ function initBoard() {
       $$('i', el).forEach((g, i) => g.classList.toggle('on', lit && i < 13 - f.secs));
     }
   });
-  let rows = [], rowsKey = '';
-  const midnights = new Map();
-  const clocks = new Map();
-  const buildRows = (zones) => {
-    rowsKey = zones.join(',');
-    $('#cities').replaceChildren();
-    rows = zones.map((id) => {
-      const row = h('li', { class: 'city' }, h('span', { class: 'city-name' }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
-      $('#cities').append(row);
-      return [id, row];
-    });
+  Planet.init();
+}
+
+const PLACES = {
+  'Pacific/Auckland': [-36.85, 174.76], 'Australia/Sydney': [-33.87, 151.21], 'Asia/Tokyo': [35.68, 139.69],
+  'Asia/Hong_Kong': [22.32, 114.17], 'Asia/Kolkata': [28.61, 77.21], 'Asia/Dubai': [25.2, 55.27],
+  'Europe/Paris': [48.86, 2.35], 'Europe/London': [51.51, -0.13], 'America/New_York': [40.71, -74.01],
+  'America/Los_Angeles': [34.05, -118.24], 'Pacific/Honolulu': [21.31, -157.86],
+};
+const Planet = (() => {
+  const TILT = (18 * Math.PI) / 180;   // inclinación de la vista
+  const N = 360;                        // resolución interna del canvas
+  const RAD = 180 / Math.PI;
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clocks = new Map(), mids = new Map();
+  const tex = new Image();
+  let texData = null, texW = 0, texH = 0, ctx = null, frameImg = null;
+  let lamArr = null, phiArr = null, shadeArr = null, maskArr = null;
+  let lon0 = -20, target = null, last = 0, dragging = false, moved = 0, lastX = 0, drawnLon = NaN;
+  let markers = [], order = [], rowsKey = '', selected = null;
+  const globe = () => $('#dingoGlobe');
+
+  const coords = (id) => {
+    if (PLACES[id]) return { lat: PLACES[id][0], lon: PLACES[id][1], approx: false };
+    const ex = Store.data.worldExtra.find((z) => z.id === id);
+    if (ex && Number.isFinite(ex.lat)) return { lat: ex.lat, lon: ex.lon, approx: false };
+    return { lat: 15, lon: (zoneOffset(Date.now(), id) / 60) * 15, approx: true };   // lugar anterior sin coordenadas
   };
-  Countdown.subscribe(({ now }) => {
+  const clockFor = (id) => {
+    const key = `${lang()}|${id}`;
+    if (!clocks.has(key)) clocks.set(key, new Intl.DateTimeFormat(lang(), { timeZone: id, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+    return clocks.get(key);
+  };
+  // Proyección ortográfica de radio 1 centrada en lon0. x a la derecha, y hacia abajo, z > 0 = cara visible.
+  const project = (lat, lon) => {
+    const phi = (lat * Math.PI) / 180, lam = ((lon - lon0) * Math.PI) / 180;
+    const c0 = Math.cos(TILT), s0 = Math.sin(TILT);
+    const py = Math.sin(phi), px = Math.cos(phi) * Math.sin(lam), pz = Math.cos(phi) * Math.cos(lam);
+    return { x: px, y: -(c0 * py - s0 * pz), z: s0 * py + c0 * pz };
+  };
+  // Inversa precalculada: para cada píxel del disco, latitud y longitud relativa a la vista.
+  function buildMap() {
+    lamArr = new Float32Array(N * N); phiArr = new Float32Array(N * N);
+    shadeArr = new Float32Array(N * N); maskArr = new Uint8Array(N * N);
+    const c0 = Math.cos(TILT), s0 = Math.sin(TILT);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const k = j * N + i;
+      const a = ((i + 0.5) / N) * 2 - 1, b = ((j + 0.5) / N) * 2 - 1;
+      const r2 = a * a + b * b;
+      if (r2 > 1) continue;
+      const zp = Math.sqrt(1 - r2), yp = -b;
+      const py = c0 * yp + s0 * zp, pz = -s0 * yp + c0 * zp;
+      phiArr[k] = Math.asin(Math.max(-1, Math.min(1, py)));
+      lamArr[k] = Math.atan2(a, pz);
+      shadeArr[k] = 0.42 + 0.58 * Math.pow(zp, 0.55);
+      maskArr[k] = 1;
+    }
+  }
+  // Textura equirectangular (norte arriba, lon -180 a la izquierda) muestreada por píxel.
+  function draw() {
+    const d = frameImg.data;
+    for (let k = 0; k < N * N; k++) {
+      const o = k * 4;
+      if (!maskArr[k]) { d[o + 3] = 0; continue; }
+      let u = (lamArr[k] * RAD + lon0 + 180) / 360;
+      u -= Math.floor(u);
+      const x = Math.min(texW - 1, (u * texW) | 0);
+      const y = Math.min(texH - 1, (((90 - phiArr[k] * RAD) / 180) * texH) | 0);
+      const s = (y * texW + x) * 4, f = shadeArr[k];
+      d[o] = texData[s] * f; d[o + 1] = texData[s + 1] * f; d[o + 2] = texData[s + 2] * f; d[o + 3] = 255;
+    }
+    ctx.putImageData(frameImg, 0, 0);
+  }
+  function initCanvas() {
+    const c = $('#dingoCanvas');
+    c.width = N; c.height = N;
+    ctx = c.getContext('2d');
+    frameImg = ctx.createImageData(N, N);
+    buildMap();
+    tex.onload = () => {
+      const off = document.createElement('canvas');
+      off.width = 1024; off.height = 512;
+      const oc = off.getContext('2d', { willReadFrequently: true });
+      oc.imageSmoothingQuality = 'high';
+      oc.drawImage(tex, 0, 0, off.width, off.height);
+      texData = oc.getImageData(0, 0, off.width, off.height).data;
+      texW = off.width; texH = off.height;
+    };
+    tex.src = 'Mundo.jpeg';
+  }
+  function place() {
+    for (const m of markers) {
+      const p = project(m.lat, m.lon);
+      m.el.style.setProperty('--mx', (p.x * 50).toFixed(2));
+      m.el.style.setProperty('--my', (p.y * 50).toFixed(2));
+      m.el.dataset.back = p.z < 0 ? '1' : '0';
+    }
+  }
+  function goTo(id) {
+    const m = markers.find((x) => x.id === id);
+    if (!m) return;
+    if (motion.matches) { lon0 = m.lon; target = null; return; }
+    target = lon0 + (((m.lon - lon0 + 540) % 360) - 180);
+  }
+  function updateCard(now) {
+    const m = markers.find((x) => x.id === selected);
+    if (!m) return;
+    setText($('#dingoName'), cityName(m.id));
+    setText($('#dingoZone'), `${m.id.replace(/_/g, ' ')} · ${fmtOffset(zoneOffset(now, m.id))}${m.approx ? ` · ${t('dingoApprox')}` : ''}`);
+    setText($('#dingoTime'), `${t('dingoLocal')}: ${clockFor(m.id).format(now)}`);
+    let info = t('st' + m.state);
+    if (m.state !== 'Cele') {
+      const s = Math.floor(m.left / 1000);
+      info += ` · ${t('remain', { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60 })}`;
+    }
+    setText($('#dingoState'), info);
+  }
+  function select(id) {
+    selected = id;
+    for (const m of markers) m.el.setAttribute('aria-pressed', String(m.id === id));
+    goTo(id);
+    $('#dingoCard').hidden = false;
+    updateCard(Date.now());
+  }
+  function step(d) {
+    const n = order.length;
+    if (!n) return;
+    const cur = order.findIndex((m) => m.id === selected);
+    const base = cur >= 0 ? cur : order.findIndex((m) => m.state === 'Next');
+    select(order[(((base < 0 ? -1 : base) + d) % n + n) % n].id);
+  }
+  function build(zones) {
+    rowsKey = zones.join(',');
+    globe().querySelectorAll('.dingo-marker').forEach((el) => el.remove());
+    $('#dingoList').replaceChildren();
+    markers = zones.map((id) => {
+      const c = coords(id);
+      const el = h('button', { type: 'button', class: 'dingo-marker', 'aria-pressed': 'false', onclick: () => { if (moved < 6) select(id); } },
+        h('span', { class: 'dingo-tag', text: cityName(id) }));
+      el.addEventListener('focus', () => goTo(id));
+      globe().append(el);
+      const row = h('li', { class: 'city' }, h('span', { class: 'city-name', text: cityName(id) }), h('span', { class: 'city-time' }), h('span', { class: 'city-off' }), h('span', { class: 'chip' }));
+      $('#dingoList').append(row);
+      return { id, lat: c.lat, lon: c.lon, approx: c.approx, el, row, ts: 0, left: 0, state: 'Pend' };
+    });
+  }
+  function tick({ now }) {
     const zones = worldZones();
-    if (rowsKey !== zones.join(',')) buildRows(zones);
+    if (rowsKey !== zones.join(',')) build(zones);
     const u = new Date(now);
     const y = u.getUTCMonth() === 0 && u.getUTCDate() === 1 ? u.getUTCFullYear() : u.getUTCFullYear() + 1;
-    const mkey = `${y}|${rowsKey}`;
-    if (!midnights.has(mkey)) midnights.set(mkey, zones.map((z) => wallToEpoch({ y, mo: 1, d: 1 }, z)));
-    const left = midnights.get(mkey).map((ts) => ts - now);
+    const key = `${y}|${rowsKey}`;
+    if (!mids.has(key)) mids.set(key, markers.map((m) => wallToEpoch({ y, mo: 1, d: 1 }, m.id)));
+    const ts = mids.get(key);
+    const left = ts.map((x) => x - now);
     const soonest = Math.min(...left.filter((x) => x > 0));
-    rows.forEach(([id, row], i) => {
-      const key = `${lang()}${id}`;
-      if (!clocks.has(key)) clocks.set(key, new Intl.DateTimeFormat(lang(), { timeZone: id, hour: '2-digit', minute: '2-digit', second: '2-digit' }));
-      const state = left[i] <= 0 ? 'Cele' : left[i] < 3 * 3600e3 || left[i] === soonest ? 'Next' : 'Pend';
-      row.dataset.state = state;
-      const [name, time, offset, chip] = row.children;
-      setText(name, cityName(id));
-      setText(time, clocks.get(key).format(now));
-      setText(offset, fmtOffset(zoneOffset(now, id)));
-      setText(chip, t(`st${state}`));
+    markers.forEach((m, i) => {
+      m.ts = ts[i]; m.left = left[i];
+      m.state = left[i] <= 0 ? 'Cele' : left[i] < 3 * 3600e3 || left[i] === soonest ? 'Next' : 'Pend';
+      m.el.dataset.state = m.state;
+      m.row.dataset.state = m.state;
+      m.el.setAttribute('aria-label', `${cityName(m.id)}: ${t('st' + m.state)}`);
+      setText(m.row.children[1], clockFor(m.id).format(now));
+      setText(m.row.children[2], fmtOffset(zoneOffset(now, m.id)));
+      setText(m.row.children[3], t('st' + m.state));
     });
-  });
-}
+    order = markers.slice().sort((a, b) => a.ts - b.ts);
+    if (selected) updateCard(now);
+  }
+  function loop(ts) {
+    const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0;
+    last = ts;
+    if (target !== null) {
+      const d = target - lon0;
+      if (Math.abs(d) < 0.25) { lon0 = target; target = null; } else lon0 += d * 0.14;
+    } else if (!motion.matches && !dragging && !selected && !document.activeElement?.closest?.('#dingoGlobe')) {
+      lon0 += 5 * dt;
+    }
+    place();
+    if (texData && (drawnLon !== drawnLon || Math.abs(lon0 - drawnLon) > 0.2)) { drawnLon = lon0; draw(); }
+    requestAnimationFrame(loop);
+  }
+  function init() {
+    initCanvas();
+    const g = globe();
+    g.addEventListener('pointerdown', (e) => { dragging = true; moved = 0; lastX = e.clientX; target = null; });
+    g.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX;
+      lastX = e.clientX;
+      moved += Math.abs(dx);
+      lon0 -= dx * 0.35;
+    });
+    const stop = () => { dragging = false; };
+    g.addEventListener('pointerup', stop);
+    g.addEventListener('pointercancel', stop);
+    g.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      target = null;
+      lon0 += e.key === 'ArrowLeft' ? -10 : 10;
+    });
+    $('#dingoPrev').addEventListener('click', () => step(-1));
+    $('#dingoNext').addEventListener('click', () => step(1));
+    $('#dingoClose').addEventListener('click', () => {
+      const id = selected;
+      selected = null;
+      for (const m of markers) m.el.setAttribute('aria-pressed', 'false');
+      $('#dingoCard').hidden = true;
+      markers.find((m) => m.id === id)?.el.focus();
+    });
+    $('#dingoView').addEventListener('click', () => {
+      const toList = $('#dingoStage').hidden === false;
+      $('#dingoStage').hidden = toList;
+      $('#dingoList').hidden = !toList;
+      $('#dingoView').setAttribute('aria-pressed', String(toList));
+    });
+    requestAnimationFrame(loop);
+    Countdown.subscribe(tick);
+  }
+  return { init };
+})();
+
 
 const Resolutions = (() => {
   let filter = 'all';
@@ -2916,7 +3130,7 @@ const worldZones = () => [...ZONE_IDS, ...Store.data.worldExtra.map((z) => z.id)
 function addWorldZone(z) {
   if (worldZones().includes(z.id)) { toast(t('worldDup')); return; }
   if (Store.data.worldExtra.length >= 6) { toast(t('worldFull')); return; }
-  Store.data.worldExtra.push({ id: z.id, label: z.label.slice(0, 80) });
+  Store.data.worldExtra.push({ id: z.id, label: z.label.slice(0, 80), lat: z.lat, lon: z.lon });
   Store.save();
   renderWorldList();
   toast(t('worldAdded'));
@@ -3197,7 +3411,7 @@ function initControls() {
       h('small', { text: `${r.zone} · ${fmtOffset(zoneOffset(Date.now(), r.zone))}` }),
       h('button', { type: 'button', class: 'btn', text: t('geoUse'), onclick: () => applyGeoZone(r) }),
       h('button', { type: 'button', class: 'btn', text: t('countSaveGeo'), onclick: () => saveCountdown({ label, date: '', zone: r.zone }) }),
-      h('button', { type: 'button', class: 'btn', text: t('worldAdd'), onclick: () => addWorldZone({ id: r.zone, label }) }));
+      h('button', { type: 'button', class: 'btn', text: t('worldAdd'), onclick: () => addWorldZone({ id: r.zone, label, lat: r.lat, lon: r.lon }) }));
   };
   const geoRun = async () => {
     const q = $('#geoQuery').value.trim();
