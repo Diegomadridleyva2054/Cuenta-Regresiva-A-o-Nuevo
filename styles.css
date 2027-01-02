@@ -1,5 +1,3 @@
-
-
 :root {
 
 --acc-d: #d4af37;
@@ -293,6 +291,51 @@ textarea.field { resize: vertical; }
 .field[aria-invalid="true"] {
 border-color: var(--danger);
 box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+
+/* Campo de contraseña con botón de mostrar/ocultar (cuenta) */
+.field-wrap { position: relative; }
+.field-wrap .field { padding-right: 2.75rem; }
+.field-wrap .toggle-pass {
+position: absolute;
+top: 50%;
+right: 0.3rem;
+transform: translateY(-50%);
+width: 34px;
+height: 34px;
+}
+
+/* Avatar decorativo del panel de cuenta */
+.acc-avatar {
+display: grid;
+place-items: center;
+width: 64px;
+height: 64px;
+margin: 0.4rem auto 0;
+border-radius: 50%;
+background: linear-gradient(135deg, var(--accent-2), var(--accent) 60%);
+color: var(--on-accent);
+box-shadow: var(--shadow-glow);
+}
+.acc-avatar .ico { width: 1.8em; height: 1.8em; }
+
+/* Estado de carga de los botones de cuenta (login, registro, Google, reset) */
+.btn.is-loading { color: transparent; pointer-events: none; }
+.btn.is-loading::after {
+content: '';
+position: absolute;
+top: 50%;
+left: 50%;
+width: 1.1em;
+height: 1.1em;
+margin: -0.55em 0 0 -0.55em;
+border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+border-top-color: var(--accent);
+border-radius: 50%;
+}
+.btn.primary.is-loading::after {
+border-color: color-mix(in srgb, var(--on-accent) 35%, transparent);
+border-top-color: var(--on-accent);
 }
 
 /* Efecto de brillo radial al pasar el cursor */
@@ -1597,4 +1640,7 @@ main > section:nth-child(5) { animation-delay: 0.32s; }
 main > section:nth-child(n+6) { animation-delay: 0.4s; }
 
 .burn { animation: nyeBurn 2.6s ease-in forwards; }
+
+.btn.is-loading::after { animation: accSpin 0.7s linear infinite; }
+@keyframes accSpin { to { transform: rotate(360deg); } }
 }
