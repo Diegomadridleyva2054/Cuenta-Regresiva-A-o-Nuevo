@@ -509,10 +509,11 @@ body.tv-mode .topbar,body.tv-mode .simbar,body.tv-mode .reflection,body.tv-mode 
         <div class="meta-row">
           <input class="field" id="phCaption" maxlength="80" data-t-ph="capPh">
           <input class="field" id="phYear" maxlength="4" inputmode="numeric" data-t-ph="yearPh">
+          <input class="field" id="phTags" maxlength="120" data-t-ph="tagsPh">
         </div>
         <div class="meta-row">
           <input class="field" id="galSearch" type="search" maxlength="80" data-t-ph="searchPh">
-          <select class="field" id="phRotate" data-t-label="rotLabel"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+          <select class="field" id="phCrop" data-t-label="cropLabel"><option value="" data-t="cropNone"></option><option value="1:1">1:1</option><option value="4:5">4:5</option><option value="16:9">16:9</option></select> <select class="field" id="phRotate" data-t-label="rotLabel"><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
         </div>
         <div class="meta-row">
           <input class="field" id="photoUrl" type="url" inputmode="url" data-t-ph="urlPh">
@@ -998,6 +999,9 @@ const STR = {
   ssPause: ['Pausar', 'Pause', 'Pause', 'Pausar', 'Pausa', 'Pause'],
   ssSpeed: ['Velocidad de la presentación', 'Slideshow speed', 'Vitesse du diaporama', 'Velocidade da apresentação', 'Velocità della presentazione', 'Diashow-Geschwindigkeit'],
   ssMusic: ['Música de fondo', 'Background music', 'Musique de fond', 'Música de fundo', 'Musica di sottofondo', 'Hintergrundmusik'],
+  tagsPh: ['Etiquetas, separadas por comas', 'Tags, separated by commas', 'Étiquettes, séparées par des virgules', 'Etiquetas, separadas por vírgulas', 'Etichette, separate da virgole', 'Schlagwörter, durch Kommas getrennt'],
+  cropLabel: ['Recorte al subir', 'Crop when uploading', 'Recadrage à l’envoi', 'Recorte ao enviar', 'Ritaglio al caricamento', 'Zuschnitt beim Hochladen'],
+  cropNone: ['Sin recorte', 'No crop', 'Sans recadrage', 'Sem recorte', 'Nessun ritaglio', 'Kein Zuschnitt'],
   upFail: ['{f}: no se pudo subir. Quedó guardada en este navegador.', '{f}: upload failed. It is saved in this browser.', '{f} : envoi échoué. La photo reste dans ce navigateur.', '{f}: falha no envio. Ficou salva neste navegador.', '{f}: caricamento fallito. È salvata in questo browser.', '{f}: Upload fehlgeschlagen. Lokal gespeichert.'],
   noStore: ['El navegador no deja guardar fotos; se perderán al cerrar la página.', 'This browser cannot store photos; they will be lost when you close the page.', 'Ce navigateur ne peut pas stocker les photos ; elles seront perdues à la fermeture.', 'O navegador não permite salvar fotos; serão perdidas ao fechar.', 'Il browser non consente di salvare le foto; andranno perse alla chiusura.', 'Dieser Browser kann keine Fotos speichern; sie gehen beim Schließen verloren.'],
   galEmpty: ['Añade la primera foto de este año.', 'Add the first photo of the year.', 'Ajoutez la première photo de l’année.', 'Adicione a primeira foto do ano.', 'Aggiungi la prima foto dell’anno.', 'Füge das erste Foto des Jahres hinzu.'],
@@ -2344,15 +2348,15 @@ const Gallery = (() => {
     }
     if (ok) { Store.data.meta.legacyPhotos = true; Store.save(); }
   }
-  async function shrink(file, rot = 0) {
+  async function shrink(file, rot = 0, crop = '') {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    if (file.type === 'image/gif' && !rot) { bmp.close(); return file; }
-    const k = Math.min(1, CONFIG.photos.maxSide / Math.max(bmp.width, bmp.height));
-    const q = ((rot % 360) + 360) % 360, swap = q === 90 || q === 270, tw = Math.max(1, Math.round(bmp.width * k)), th = Math.max(1, Math.round(bmp.height * k)); const canvas = h('canvas', { width: swap ? th : tw, height: swap ? tw : th });
+    if (file.type === 'image/gif' && !rot && !crop) { bmp.close(); return file; }
+    const [cw, ch] = crop ? crop.split(':').map(Number) : [0, 0]; let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height; if (cw && ch) { const ratio = cw / ch; if (bmp.width / bmp.height > ratio) { sw = Math.round(bmp.height * ratio); sx = Math.round((bmp.width - sw) / 2); } else { sh = Math.round(bmp.width / ratio); sy = Math.round((bmp.height - sh) / 2); } } const k = Math.min(1, CONFIG.photos.maxSide / Math.max(sw, sh));
+    const q = ((rot % 360) + 360) % 360, swap = q === 90 || q === 270, tw = Math.max(1, Math.round(sw * k)), th = Math.max(1, Math.round(sh * k)); const canvas = h('canvas', { width: swap ? th : tw, height: swap ? tw : th });
     const x = canvas.getContext('2d');
     x.fillStyle = '#fff';
     x.fillRect(0, 0, canvas.width, canvas.height);
-    x.translate(canvas.width / 2, canvas.height / 2); x.rotate((q * Math.PI) / 180); x.drawImage(bmp, -tw / 2, -th / 2, tw, th);
+    x.translate(canvas.width / 2, canvas.height / 2); x.rotate((q * Math.PI) / 180); x.drawImage(bmp, sx, sy, sw, sh, -tw / 2, -th / 2, tw, th);
     bmp.close();
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', CONFIG.photos.quality));
     if (!blob) throw new Error('encode');
@@ -2385,8 +2389,8 @@ const Gallery = (() => {
       if (file.size > CONFIG.photos.maxBytes) { errors.add(t('tooBig', { f: file.name })); continue; }
       if (photos.length >= CONFIG.photos.maxCount) { errors.add(t('galFull')); break; }
       try {
-        const view = await shrink(file, Number($('#phRotate').value) || 0);
-        const rec = { id: uid(), created: Date.now() + i, caption, year, name: file.name.slice(0, 120), view, original: file, remote: null };
+        const view = await shrink(file, Number($('#phRotate').value) || 0, $('#phCrop').value);
+        const rec = { id: uid(), created: Date.now() + i, caption, year, tags: $('#phTags').value.trim().slice(0, 120), name: file.name.slice(0, 120), view, original: file, remote: null };
         if (uploadEndpoint()) {
           try { rec.remote = await upload(view); cloudSave(rec); } catch { rec.pending = true; errors.add(t('upQueued', { f: file.name })); }
         }
@@ -2401,7 +2405,7 @@ const Gallery = (() => {
     busy = false;
   }
   function render() {
-    const q = ($('#galSearch')?.value || '').trim().toLowerCase(); const shown = q ? photos.filter((p) => [p.caption, p.year, p.name].some((v) => String(v || '').toLowerCase().includes(q))) : photos; $('#galleryGrid').replaceChildren(...shown.map((p) => { const i = photos.indexOf(p);
+    const q = ($('#galSearch')?.value || '').trim().toLowerCase(); const shown = q ? photos.filter((p) => [p.caption, p.year, p.name, p.tags].some((v) => String(v || '').toLowerCase().includes(q))) : photos; $('#galleryGrid').replaceChildren(...shown.map((p) => { const i = photos.indexOf(p);
       const name = t('openPhoto', { n: i + 1 }) + (label(p) ? `: ${label(p)}` : '');
       const img = h('img', { src: p.view ? source(p) : (p.thumb || p.remote), alt: '', loading: 'lazy' });
       const fig = h('figure', { class: 'photo' },
@@ -2479,7 +2483,7 @@ const Gallery = (() => {
     if (!list) return;
     for (const c of list) {
       if (!/^https:\/\//.test(c.url || '') || photos.some((x) => x.id === c.id) || photos.length >= CONFIG.photos.maxCount) continue;
-      const rec = { id: c.id, created: Number(c.created) || Date.now(), caption: String(c.caption || ''), year: String(c.year || ''), name: String(c.name || 'foto.jpg'), view: null, original: null, remote: c.url, thumb: /^https:\/\//.test(c.thumb || '') ? c.thumb : c.url, pending: false };
+      const rec = { id: c.id, created: Number(c.created) || Date.now(), caption: String(c.caption || ''), year: String(c.year || ''), tags: String(c.tags || ''), name: String(c.name || 'foto.jpg'), view: null, original: null, remote: c.url, thumb: /^https:\/\//.test(c.thumb || '') ? c.thumb : c.url, pending: false };
       await PhotoDB.put(rec);
       photos.push(rec);
     }
@@ -2507,7 +2511,7 @@ const Gallery = (() => {
       await new Promise((resolve, reject) => { const im = new Image(); im.onload = resolve; im.onerror = reject; im.src = url; });
       let remote = url;
       if (uploadEndpoint()) { try { remote = await upload(url); } catch { /* queda el enlace original */ } }
-      const rec = { id: uid(), created: Date.now(), caption: $('#phCaption').value.trim().slice(0, 80), year: $('#phYear').value.trim().slice(0, 4), name: (url.split('/').pop().split('?')[0] || 'foto.jpg').slice(0, 120), view: null, original: null, remote, thumb: remote, pending: false };
+      const rec = { id: uid(), created: Date.now(), caption: $('#phCaption').value.trim().slice(0, 80), year: $('#phYear').value.trim().slice(0, 4), tags: $('#phTags').value.trim().slice(0, 120), name: (url.split('/').pop().split('?')[0] || 'foto.jpg').slice(0, 120), view: null, original: null, remote, thumb: remote, pending: false };
       await PhotoDB.put(rec);
       photos.push(rec);
       cloudSave(rec);
@@ -3556,7 +3560,7 @@ $$('[data-lang]').forEach((b) => b.addEventListener('click', () => setTimeout(re
 window.NYE_CLOUD = {
   savePhoto(p) {
     if (!user || !p.remote) return;
-    setDoc(doc(db, 'users', user.uid, 'photos', p.id), { url: p.remote, thumb: p.thumb || p.remote, caption: p.caption || '', year: p.year || '', name: p.name || '', created: p.created || 0 }).catch(() => {});
+    setDoc(doc(db, 'users', user.uid, 'photos', p.id), { url: p.remote, thumb: p.thumb || p.remote, caption: p.caption || '', year: p.year || '', tags: p.tags || '', name: p.name || '', created: p.created || 0 }).catch(() => {});
   },
   deletePhoto(id) { if (user) deleteDoc(doc(db, 'users', user.uid, 'photos', id)).catch(() => {}); },
   async listPhotos() {
