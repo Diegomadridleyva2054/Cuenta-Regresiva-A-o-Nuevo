@@ -1,6 +1,6 @@
 // Service worker de la cuenta regresiva de Año Nuevo.
 // Al publicar cambios en index.html o en los archivos de la app, sube VERSION (por ejemplo 'nye-2027-v2').
-const VERSION = 'nye-2027-v7';
+const VERSION = 'nye-2027-v8';
 const SHELL = ['./', 'index.html', 'styles.css', 'Mundo.jpeg', 'manifest.json', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'banner.jpg'];
 
 self.addEventListener('install', (event) => {
