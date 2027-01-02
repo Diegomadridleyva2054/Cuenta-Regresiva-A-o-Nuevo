@@ -1644,3 +1644,84 @@ main > section:nth-child(n+6) { animation-delay: 0.4s; }
 .btn.is-loading::after { animation: accSpin 0.7s linear infinite; }
 @keyframes accSpin { to { transform: rotate(360deg); } }
 }
+
+/* From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/soft-dingo-98
+   MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
+/* ───────── Planeta interactivo (#world) ───────── */
+#world { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr); column-gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+#world .band-body { border-top: 0; padding-top: 0; }
+@media (max-width: 860px) { #world { grid-template-columns: minmax(0, 1fr); } }
+.dingo { display: grid; gap: 0.9rem; justify-items: center; overflow-x: clip; }
+.dingo-toolbar { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
+.dingo-stage { position: relative; width: min(100%, 440px); aspect-ratio: 1; margin: 2.5rem auto; }
+.dingo-stage[hidden], .dingo-list[hidden], .dingo-card[hidden] { display: none !important; }
+.dingo-stars { position: absolute; inset: 0; pointer-events: none; }
+.dingo-star { position: absolute; }
+.dingo-star-1 { left: -8%; top: 0%; }
+.dingo-star-2 { left: -16%; top: 12%; }
+.dingo-star-3 { left: 140%; top: 36%; }
+.dingo-star-4 { left: 80%; top: 116%; }
+.dingo-star-5 { left: 20%; top: 108%; }
+.dingo-star-6 { left: 100%; top: -20%; }
+.dingo-star-7 { left: 116%; top: 24%; }
+.dingo-corner-star { display: flex; position: relative; }
+.dingo-corner { width: 4px; height: 5px; overflow: hidden; position: relative; }
+.dingo-corner::before { content: ""; display: block; width: 200%; height: 200%; position: absolute; border-radius: 50%; }
+.dingo-corner-bl::before { bottom: 0; left: 0; box-shadow: -5px 5px 0 0 white; }
+.dingo-corner-br::before { bottom: 0; right: 0; box-shadow: 5px 5px 0 0 white; }
+.dingo-corner-tl::before { top: 0; left: 0; box-shadow: -5px -5px 0 0 white; }
+.dingo-corner-tr::before { top: 0; right: 0; box-shadow: 5px -5px 0 0 white; }
+.dingo-planet {
+  position: absolute; inset: 4%; border-radius: 50%; cursor: grab; touch-action: none; outline: none;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 34% 30%, #1b3a6b, #050a1a 75%);
+  box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 28%, transparent), inset -24px -30px 60px rgba(0, 0, 0, 0.55), inset 10px 12px 30px rgba(255, 236, 180, 0.12);
+}
+.dingo-planet:active { cursor: grabbing; }
+.dingo-planet:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.dingo-canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; }
+.dingo-marker {
+  position: absolute; left: calc(50% + var(--mx, 0) * 1%); top: calc(50% + var(--my, 0) * 1%);
+  transform: translate(-50%, -50%); width: 22px; height: 22px; padding: 0; border: 0; background: transparent;
+  border-radius: 50%; cursor: pointer; z-index: 2;
+}
+.dingo-marker::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8e1, var(--ink-soft) 40%, #5d6786);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.dingo-marker[data-state="Next"]::before {
+  background: radial-gradient(circle at 35% 30%, #fff8e1, var(--accent) 55%, var(--acc-l));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 0 18px var(--accent);
+}
+.dingo-marker[data-state="Cele"]::before { background: radial-gradient(circle at 35% 30%, #fff, #e8c65a 45%, #8a6606); }
+.dingo-marker[data-state="Cele"]::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 1px solid rgba(232, 198, 90, 0.75); }
+.dingo-marker[aria-pressed="true"]::before { transform: scale(1.35); }
+.dingo-marker[data-back="1"] { visibility: hidden; pointer-events: none; }
+.dingo-marker:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.dingo-tag {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 5px; white-space: nowrap;
+  font-size: 0.72rem; color: var(--ink); background: var(--raised); padding: 0.15rem 0.5rem; border-radius: var(--rad-pill);
+  opacity: 0; pointer-events: none; transition: opacity var(--dur-fast) ease;
+}
+.dingo-marker[data-state="Next"] .dingo-tag, .dingo-marker[aria-pressed="true"] .dingo-tag, .dingo-marker:focus-visible .dingo-tag { opacity: 1; }
+.dingo-card { width: 100%; max-width: 440px; display: grid; gap: 0.35rem; padding: 1rem 1.1rem; border-radius: var(--rad-md); background: var(--raised); border: 1px solid var(--line); box-shadow: var(--shadow-glow); }
+.dingo-head-row { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.dingo-card h3 { margin: 0; font: 400 1.25rem Marcellus, serif; }
+.dingo-card p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+.dingo-card .dingo-state { color: var(--accent); }
+.dingo-list { width: 100%; max-width: 440px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dingo-star-1 { animation: dingo-twinkle 3s infinite; }
+  .dingo-star-2 { animation: dingo-twinkle 2s infinite; }
+  .dingo-star-3 { animation: dingo-twinkle 4s infinite; }
+  .dingo-star-4 { animation: dingo-twinkle 3s infinite; }
+  .dingo-star-5 { animation: dingo-twinkle 1.5s infinite; }
+  .dingo-star-6 { animation: dingo-twinkle 4s infinite; }
+  .dingo-star-7 { animation: dingo-twinkle 2s infinite; }
+  .dingo-marker[data-state="Next"]::before { animation: dingo-pulse 2.4s ease-in-out infinite; }
+  .dingo-marker[data-state="Cele"]::after { animation: dingo-flash 3.2s ease-in-out infinite; }
+  @keyframes dingo-twinkle { 0%, 100% { opacity: 0.1; } 50% { opacity: 1; } }
+  @keyframes dingo-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+  @keyframes dingo-flash { 0%, 100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.35); } }
+}
