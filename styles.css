@@ -1725,3 +1725,14 @@ main > section:nth-child(n+6) { animation-delay: 0.4s; }
   @keyframes dingo-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
   @keyframes dingo-flash { 0%, 100% { opacity: 0.15; transform: scale(1); } 50% { opacity: 0.95; transform: scale(1.35); } }
 }
+/* Planeta: ubicación, sol y ajustes añadidos */
+.dingo-me { position: absolute; left: calc(50% + var(--mx, 0) * 1%); top: calc(50% + var(--my, 0) * 1%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #7fd0ff; box-shadow: 0 0 10px #7fd0ff; animation: dingo-pulse 2.2s ease-out infinite; pointer-events: none; z-index: 2; }
+.dingo-me[data-back="1"] { display: none; }
+@keyframes dingo-pulse { to { box-shadow: 0 0 0 16px rgba(127, 208, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .dingo-me { animation: none; } }
+.dingo-meline { margin: 0; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+.dingo-sun { display: block; width: min(100%, 440px); }
+.dingo-sun input { width: 100%; accent-color: var(--accent); }
+#dingoDist { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+#dingoHome { justify-self: start; }
+.dingo-me[hidden], .dingo-meline[hidden], .dingo-sun[hidden], #dingoDist[hidden], #dingoHome[hidden] { display: none !important; }
